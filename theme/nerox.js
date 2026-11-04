@@ -271,10 +271,12 @@ document.addEventListener('DOMContentLoaded', () => {
         alert('Impossible d’ouvrir Discord. Adresse : https://discord.gg/NPYcZQq3A');
       }
     };
-    siteBtn.addEventListener('click', openDiscord, true);
-    siteBtn.addEventListener('keydown', event => {
+    const discordBtn = siteBtn.cloneNode(true);
+    siteBtn.replaceWith(discordBtn);
+    discordBtn.addEventListener('click', openDiscord);
+    discordBtn.addEventListener('keydown', event => {
       if (event.key === 'Enter' || event.key === ' ') openDiscord(event);
-    }, true);
+    });
   }
   const donate = footer?.querySelector('.nerox-donate');
   if (donate) donate.innerHTML = '<span class="nerox-nav-icon" aria-hidden="true">♡</span><span>Soutenir le projet</span>';
