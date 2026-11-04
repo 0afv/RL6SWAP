@@ -469,3 +469,12 @@ select option {background:#171e19!important;color:#f1f6f0!important;}
 :root[data-nerox-theme="light"] #spawner-pane #catalog-selection-count {color:#253a2b!important;}
 :root[data-nerox-theme="light"] .repair-banner {background:#edf4f8!important;color:#1b2b36!important;}
 @media(prefers-reduced-motion:reduce) {.nerox-nav-icon,.nerox-colors button {transition:none!important;transform:none!important;}}
+
+/* 0akfv */
+.logo-section {display:flex;align-items:center;justify-content:center;padding:18px 12px 20px;min-height:68px;}
+.nerox-brand-logo {display:block;width:100%;max-width:176px;height:auto;object-fit:contain;}
+.nerox-hero-logo {width:196px;height:112px;padding:18px;border-radius:12px;}
+.nerox-hero-logo img {display:block;width:100%;height:auto;object-fit:contain;}
+:root[data-nerox-theme="light"] .nerox-brand-logo,
+:root[data-nerox-theme="light"] .nerox-hero-logo img {filter:brightness(0) saturate(100%);}
+@media(max-width:960px) {.nerox-hero-logo {width:145px;height:86px;}}
