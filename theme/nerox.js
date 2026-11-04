@@ -1,0 +1,129 @@
+document.addEventListener('DOMContentLoaded', () => {
+  const nav = document.querySelector('.nav-links');
+  const main = document.querySelector('.main-wrap main');
+  const footer = document.querySelector('.sidebar-footer');
+  if (!nav || !main) return;
+
+  const homeLink = document.createElement('div');
+  homeLink.className = 'nav-item';
+  homeLink.dataset.tab = 'nerox-home-tab';
+  homeLink.textContent = 'Accueil';
+  nav.prepend(homeLink);
+
+  const home = document.createElement('section');
+  home.id = 'nerox-home-tab';
+  home.className = 'tab-content';
+  home.innerHTML = `
+    <div class="nerox-hero">
+      <div>
+        <div class="nerox-eyebrow">Nerox6Swap</div>
+        <h1>Ton garage, tes choix.</h1>
+        <p>Personnalise ton expérience Rocket League, prépare tes configurations et retrouve tes réglages au même endroit.</p>
+        <div class="nerox-actions">
+          <button type="button" class="nerox-button" data-nerox-tab="swapper-tab">Explorer les objets</button>
+          <button type="button" class="nerox-button secondary" data-nerox-tab="ranks-tab">Rang visuel</button>
+        </div>
+      </div>
+      <div class="nerox-hero-mark" aria-hidden="true">N6</div>
+    </div>
+    <div class="nerox-section" id="nerox-suggestions">
+      <div class="nerox-section-header">
+        <h2>À découvrir</h2>
+        <button type="button" class="nerox-quiet" id="nerox-hide-suggestions">Ne plus afficher</button>
+      </div>
+      <div class="nerox-grid">
+        <div class="nerox-card">
+          <span class="nerox-card-tag">Carrosserie</span>
+          <strong>Fennec · Blanc titane</strong>
+          <p>Découvre les variantes de peinture disponibles depuis le catalogue.</p>
+          <button type="button" class="nerox-button secondary" data-nerox-tab="swapper-tab">Voir les objets</button>
+        </div>
+        <div class="nerox-card">
+          <span class="nerox-card-tag">Carrosserie</span>
+          <strong>Octane · Noir</strong>
+          <p>Explore les carrosseries et leurs couleurs dans ton garage.</p>
+          <button type="button" class="nerox-button secondary" data-nerox-tab="swapper-tab">Voir les objets</button>
+        </div>
+        <div class="nerox-card">
+          <span class="nerox-card-tag">Configurations</span>
+          <strong>Presets</strong>
+          <p>Retrouve les configurations sauvegardées et applique-les depuis l'onglet objets.</p>
+          <button type="button" class="nerox-button secondary" data-nerox-tab="swapper-tab">Ouvrir les presets</button>
+        </div>
+      </div>
+    </div>
+    <div class="nerox-disclaimer">Les suggestions ouvrent le catalogue existant. Elles n'appliquent aucune modification automatiquement et ne garantissent pas qu'une variante précise puisse être générée.</div>
+  `;
+  main.prepend(home);
+
+  const suggestions = home.querySelector('#nerox-suggestions');
+  const showSuggestions = () => {
+    suggestions.hidden = localStorage.getItem('nerox-hide-suggestions') === 'yes';
+  };
+  showSuggestions();
+  home.querySelector('#nerox-hide-suggestions').addEventListener('click', () => {
+    localStorage.setItem('nerox-hide-suggestions', 'yes');
+    showSuggestions();
+  });
+
+  const settings = document.querySelector('#settings-modal .modal');
+  if (settings) {
+    const restore = document.createElement('button');
+    restore.type = 'button';
+    restore.className = 'nerox-button secondary';
+    restore.textContent = 'Réafficher les suggestions';
+    restore.style.marginTop = '12px';
+    restore.addEventListener('click', () => {
+      localStorage.removeItem('nerox-hide-suggestions');
+      showSuggestions();
+    });
+    settings.append(restore);
+  }
+
+  home.querySelectorAll('[data-nerox-tab]').forEach(button => {
+    button.addEventListener('click', () => {
+      const target = nav.querySelector('[data-tab="' + button.dataset.neroxTab + '"]');
+      if (!target) return;
+      target.click();
+      home.classList.remove('active');
+      homeLink.classList.remove('active');
+    });
+  });
+
+  homeLink.addEventListener('click', () => {
+    nav.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+    main.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+    homeLink.classList.add('active');
+    home.classList.add('active');
+  });
+
+  nav.querySelectorAll('.nav-item').forEach(item => {
+    if (item !== homeLink) {
+      item.addEventListener('click', () => {
+        home.classList.remove('active');
+        homeLink.classList.remove('active');
+      });
+    }
+  });
+
+  if (footer) {
+    const donation = document.createElement('a');
+    donation.className = 'nerox-donate';
+    donation.textContent = 'Soutenir les projets';
+    donation.href = 'https://www.paypal.com/paypalme/6kwizzy';
+    donation.target = '_blank';
+    donation.rel = 'noopener noreferrer';
+    donation.addEventListener('click', async event => {
+      if (!window.__TAURI__?.shell?.open) return;
+      event.preventDefault();
+      try {
+        await window.__TAURI__.shell.open(donation.href);
+      } catch {
+        window.open(donation.href, '_blank', 'noopener,noreferrer');
+      }
+    });
+    footer.prepend(donation);
+  }
+
+  homeLink.click();
+});
