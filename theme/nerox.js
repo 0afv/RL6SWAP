@@ -258,8 +258,8 @@ document.addEventListener('DOMContentLoaded', () => {
         <option value="dark">Sombre</option>
         <option value="light">Clair</option>
       </select>
-      <label>Couleur d'accentuation</label>
-      <div class="nerox-colors" role="group" aria-label="Couleur d'accentuation">
+      <label>Couleur principale du launcher</label>
+      <div class="nerox-colors" role="group" aria-label="Couleur principale">
         <button type="button" data-nerox-color="green" aria-label="Vert" title="Vert"></button>
         <button type="button" data-nerox-color="blue" aria-label="Bleu" title="Bleu"></button>
         <button type="button" data-nerox-color="red" aria-label="Rouge" title="Rouge"></button>
@@ -268,13 +268,26 @@ document.addEventListener('DOMContentLoaded', () => {
       </div>
     `;
     settingsModal.querySelector('.modal-header')?.after(panel);
+    const second = document.createElement('div');
+    second.className = 'nerox-theme-settings settings-group';
+    second.innerHTML = panel.innerHTML
+      .replace('Apparence', 'Couleurs des détails')
+      .replace(/<label for="nerox-theme-mode">[\s\S]*?<\/select>/, '')
+      .replace('Couleur principale du launcher', 'Couleur des icônes et sélections')
+      .replaceAll('data-nerox-color', 'data-nerox-detail')
+      .replace('Couleur principale', 'Couleur des détails');
+    panel.after(second);
+
     const mode = panel.querySelector('#nerox-theme-mode');
     const apply = () => {
       const theme = localStorage.getItem('nerox-theme') || 'dark';
       const accent = localStorage.getItem('nerox-accent') || 'green';
+      const detail = localStorage.getItem('nerox-detail') || 'green';
       document.documentElement.dataset.neroxTheme = theme;
       document.documentElement.dataset.neroxAccent = accent;
+      document.documentElement.dataset.neroxDetail = detail;
       mode.value = theme;
+      second.querySelectorAll('[data-nerox-detail]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.neroxDetail === detail)));
       panel.querySelectorAll('[data-nerox-color]').forEach(button => {
         button.setAttribute('aria-pressed', String(button.dataset.neroxColor === accent));
       });
@@ -285,6 +298,10 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     panel.querySelectorAll('[data-nerox-color]').forEach(button => button.addEventListener('click', () => {
       localStorage.setItem('nerox-accent', button.dataset.neroxColor);
+      apply();
+    }));
+    second.querySelectorAll('[data-nerox-detail]').forEach(button => button.addEventListener('click', () => {
+      localStorage.setItem('nerox-detail', button.dataset.neroxDetail);
       apply();
     }));
     apply();
