@@ -12,7 +12,7 @@
 }
 body {
   background:var(--bg);
-  font-family:"Segoe UI Variable","Trebuchet MS",sans-serif;
+  font-family:"Aptos","Segoe UI",sans-serif;
 }
 .sidebar {background:#0d100e;padding:14px 10px;}
 .logo-section {padding:11px 10px 17px;border-bottom:1px solid var(--border);margin-bottom:14px;}
@@ -227,3 +227,29 @@ input::placeholder,textarea::placeholder {color:#89988c;opacity:1;}
 .catalog-page-btn:disabled {opacity:.45;}
 #catalog-grid .catalog-card:focus-visible {outline:2px solid #b1efbe;outline-offset:3px;}
 @media(max-width:720px) {#catalog-grid.catalog-grid{grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:9px}}
+
+/* 0akfv */
+:root {
+  --nerox-font:"Aptos","Segoe UI",sans-serif;
+  --nerox-display:"Trebuchet MS","Aptos Display","Segoe UI",sans-serif;
+}
+html,body,button,input,select,textarea {
+  font-family:var(--nerox-font)!important;
+}
+body {font-weight:400;letter-spacing:0;line-height:1.5;}
+.logo-name,
+.nerox-hero h1,
+.nerox-section-header h2,
+.section-title,
+.modal h2,
+.card h2 {
+  font-family:var(--nerox-display)!important;
+  letter-spacing:-.025em;
+}
+.logo-name {font-weight:700;}
+.nav-item {font-size:13px;letter-spacing:0;font-weight:500;}
+.nerox-hero h1 {font-weight:700;letter-spacing:-.035em;}
+.nerox-card strong,#catalog-grid .catalog-card-name {font-weight:600!important;}
+.nerox-eyebrow {letter-spacing:.11em;}
+.catalog-toolbar input,
+.catalog-toolbar select {letter-spacing:0;}
