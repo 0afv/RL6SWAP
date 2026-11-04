@@ -24,7 +24,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <button type="button" class="nerox-button secondary" data-nerox-tab="ranks-tab">Rang visuel</button>
         </div>
       </div>
-      <div class="nerox-hero-mark" aria-hidden="true">N6</div>
+      <div class="nerox-hero-mark nerox-hero-logo"><img src="nerox-logo.svg" alt="Nerox6Swap"></div>
     </div>
     <div class="nerox-section" id="nerox-suggestions">
       <div class="nerox-section-header">
