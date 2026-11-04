@@ -216,11 +216,11 @@ document.addEventListener('DOMContentLoaded', () => {
     item.dataset.neroxLabel = label;
     item.removeAttribute('data-i18n');
     item.innerHTML = '<span class="nerox-nav-icon" aria-hidden="true">' + symbols[icon] + '</span><span class="nerox-nav-label">' + label + '</span>';
-    if (pane) {
+    if (pane || item !== originals.get(tab)) {
       item.addEventListener('click', () => {
         const parent = originals.get(tab);
-        if (parent) parent.click();
-        document.querySelector('[data-subtab="' + pane + '"]')?.click();
+        if (parent && parent !== item) parent.click();
+        if (pane) document.querySelector('[data-subtab="' + pane + '"]')?.click();
       });
     }
     nav.append(item);
