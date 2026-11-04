@@ -35,7 +35,19 @@ for index, line in enumerate(main_lines):
         'velocityrl.tech',
     )):
         main_lines[index] = line.replace('VelocityRL', 'Nerox6Swap')
-main_path.write_text(''.join(main_lines), encoding='utf-8')
+main_text = ''.join(main_lines)
+main_text = main_text.replace("item${count === 1 ? '' : 's'} selected", "objet${count === 1 ? '' : 's'} sélectionné${count === 1 ? '' : 's'}")
+main_path.write_text(main_text, encoding='utf-8')
+
+fr_path = ui / 'locales' / 'locale_fr.json'
+fr = json.loads(fr_path.read_text(encoding='utf-8'))
+fr.setdefault('swapper', {}).update({
+    'ctrl_hint': 'Clique sur les objets pour les sélectionner.',
+    'select_page': 'Sélectionner la page',
+    'clear_selection': 'Effacer la sélection',
+    'spawn_selected': 'Générer la sélection',
+})
+fr_path.write_text(json.dumps(fr, ensure_ascii=False, indent=2) + '\\n', encoding='utf-8')
 
 shutil.copy2(project / 'theme' / 'nerox.css', ui / 'nerox.css')
 shutil.copy2(project / 'theme' / 'nerox.js', ui / 'nerox.js')
