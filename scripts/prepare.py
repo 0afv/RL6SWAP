@@ -49,6 +49,30 @@ fr.setdefault('swapper', {}).update({
 })
 fr_path.write_text(json.dumps(fr, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 
+backend_path = source / 'src-tauri' / 'src' / 'lib.rs'
+backend = backend_path.read_text(encoding='utf-8')
+start = backend.index('async fn spawn_items_batch(')
+end = backend.index('#[tauri::command]', start)
+section = backend[start:end]
+section = section.replace(
+    'let save_path = savedata::locate_latest_save().ok();',
+    'let save_path = savedata::locate_latest_save().map_err(|e| format!("Rocket League save not found: {e}"))?;'
+)
+section = section.replace(
+    'if let Some(ref sp) = save_path {\\n                let slot_idx = savedata::slot_name_to_index(&wanted.slot);\\n                let base_pid = Some(wid);\\n                let _ = savedata::spawn_item_native_ext(sp, wid, paint_id, slot_idx, base_pid);\\n            }',
+    'let slot_idx = savedata::slot_name_to_index(&wanted.slot);\\n            let base_pid = Some(wid);\\n            savedata::spawn_item_native_ext(&save_path, wid, paint_id, slot_idx, base_pid)\\n                .map_err(|e| format!("Failed to save item {wid}: {e}"))?;'
+)
+section = section.replace(
+    'let _ = sync_all_swaps_to_tagame(&app, &cooked, &swaps).await;',
+    'sync_all_swaps_to_tagame(&app, &cooked, &swaps).await?;'
+)
+section = section.replace(
+    'if let Some(ref sp) = save_path {\\n        applog::event(&format!("spawn_items_batch: successfully spawned {count} items into save {}", sp.display()));\\n    } else {\\n        applog::event(&format!("spawn_items_batch: successfully spawned {count} items into loadout state"));\\n    }',
+    'applog::event(&format!("spawn_items_batch: wrote {count} items into save {}", save_path.display()));'
+)
+backend = backend[:start] + section + backend[end:]
+backend_path.write_text(backend, encoding='utf-8')
+
 shutil.copy2(project / 'theme' / 'nerox-logo.svg', ui / 'nerox-logo.svg')
 shutil.copy2(project / 'theme' / 'nerox.css', ui / 'nerox.css')
 shutil.copy2(project / 'theme' / 'nerox.js', ui / 'nerox.js')
