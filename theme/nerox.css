@@ -1,0 +1,51 @@
+:root {
+  --bg:#0a0c0b;
+  --panel:#111512;
+  --panel-hover:#1b211d;
+  --border:#2a332c;
+  --text:#ebf0eb;
+  --muted:#9ca69d;
+  --accent:#6fc48b;
+  --accent-blue:#6fc48b;
+  --text-secondary:#b0bbb2;
+  --sidebar:clamp(172px,17vw,220px);
+}
+body {
+  background:var(--bg);
+  font-family:"Segoe UI Variable","Trebuchet MS",sans-serif;
+}
+.sidebar {background:#0d100e;padding:14px 10px;}
+.logo-section {padding:11px 10px 17px;border-bottom:1px solid var(--border);margin-bottom:14px;}
+.logo-name {font-size:16px;font-weight:700;letter-spacing:-.02em;}
+.nav-links {gap:4px;}
+.nav-item {border:1px solid transparent;border-radius:7px;transition:color .16s ease,background .16s ease,border-color .16s ease;}
+.nav-item:hover {background:#1a211b;color:#f1f5f1;}
+.nav-item.active {background:#17251c;border-color:#315640;color:#b5e7c1;}
+#nerox-home-tab {max-width:1180px;margin:0 auto;padding:6px 0 28px;animation:nerox-in .22s ease-out both;}
+.nerox-eyebrow {font-size:11px;text-transform:uppercase;letter-spacing:.15em;color:#7fc798;margin-bottom:12px;}
+.nerox-hero {padding:28px;border:1px solid var(--border);border-radius:12px;background:#121813;display:flex;align-items:center;justify-content:space-between;gap:20px;}
+.nerox-hero h1 {font-size:clamp(24px,3vw,35px);font-weight:650;line-height:1.15;margin-bottom:11px;}
+.nerox-hero p,.nerox-card p {color:var(--text-secondary);line-height:1.6;font-size:13px;}
+.nerox-hero p {max-width:500px;}
+.nerox-hero-mark {flex:0 0 auto;width:108px;height:108px;display:grid;place-items:center;font-size:39px;font-weight:800;letter-spacing:-.09em;color:#a7dbb4;border:1px solid #2c5036;background:#17231a;border-radius:14px;}
+.nerox-actions {display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;}
+.nerox-button {appearance:none;cursor:pointer;border:1px solid #37634a;border-radius:7px;background:#224632;color:#effaf2;padding:10px 15px;font:inherit;font-weight:600;font-size:12px;transition:background .16s ease;}
+.nerox-button:hover {background:#2d5a3f;}
+.nerox-button.secondary {color:#c9d4cb;background:#1b211c;border-color:#38453b;}
+.nerox-button.secondary:hover {background:#29342c;}
+.nerox-section {margin-top:28px;}
+.nerox-section-header {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;}
+.nerox-section-header h2 {font-size:17px;font-weight:650;}
+.nerox-quiet {font:inherit;font-size:12px;color:#a0aca3;background:none;border:0;cursor:pointer;padding:6px;}
+.nerox-quiet:hover {color:#eff4ef;}
+.nerox-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
+.nerox-card {min-width:0;border:1px solid var(--border);background:#111612;border-radius:10px;padding:18px;}
+.nerox-card strong {display:block;font-size:14px;margin:10px 0 6px;}
+.nerox-card .nerox-button {margin-top:16px;}
+.nerox-card-tag {display:inline-block;padding:5px 8px;border:1px solid #30503a;border-radius:5px;color:#a8d5b4;background:#19271d;font-size:11px;}
+.nerox-disclaimer {margin-top:20px;padding:15px 18px;border:1px solid var(--border);border-radius:9px;color:#a9b5ac;font-size:12px;line-height:1.6;}
+.nerox-donate {display:block;padding:10px 12px;border:1px solid transparent;border-radius:7px;color:#a5bba9;text-decoration:none;font-size:12px;margin-top:5px;}
+.nerox-donate:hover {color:#d5efdc;background:#1a211b;}
+@keyframes nerox-in {from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:960px) {.nerox-grid{grid-template-columns:1fr}.nerox-hero-mark{width:74px;height:74px;font-size:27px}}
+@media(prefers-reduced-motion:reduce) {#nerox-home-tab{animation:none}.nav-item,.nerox-button{transition:none}}
