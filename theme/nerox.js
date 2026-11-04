@@ -242,7 +242,18 @@ document.addEventListener('DOMContentLoaded', () => {
   if (siteBtn) {
     siteBtn.removeAttribute('data-i18n');
     siteBtn.classList.add('nerox-nav-item');
-    siteBtn.innerHTML = '<span class="nerox-nav-icon" aria-hidden="true">↗</span><span class="nerox-nav-label">Site web</span>';
+    siteBtn.innerHTML = '<span class="nerox-nav-icon" aria-hidden="true">↗</span><span class="nerox-nav-label">Discord</span>';
+    siteBtn.setAttribute('role', 'link');
+    siteBtn.setAttribute('tabindex', '0');
+    const openDiscord = event => {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      window.open('https://discord.gg/NPYcZQq3A', '_blank', 'noopener,noreferrer');
+    };
+    siteBtn.addEventListener('click', openDiscord, true);
+    siteBtn.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') openDiscord(event);
+    }, true);
   }
   const donate = footer?.querySelector('.nerox-donate');
   if (donate) donate.innerHTML = '<span class="nerox-nav-icon" aria-hidden="true">♡</span><span>Soutenir le projet</span>';
