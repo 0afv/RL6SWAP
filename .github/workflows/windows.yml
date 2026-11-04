@@ -27,6 +27,13 @@ jobs:
       - name: Dependencies
         working-directory: upstream
         run: npm ci
+      - name: App icon
+        working-directory: upstream
+        shell: pwsh
+        run: |
+          npm install --no-save sharp
+          node -e "require('sharp')('ui/nerox-logo.svg').resize(512,512,{fit:'contain',background:'#101010'}).png().toFile('src-tauri/icons/nerox-icon.png').catch(e=>{console.error(e);process.exit(1)})"
+          npx tauri icon src-tauri/icons/nerox-icon.png
       - name: Build
         working-directory: upstream
         run: npx tauri build --bundles nsis
