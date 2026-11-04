@@ -315,3 +315,72 @@ select option {background:#171e19!important;color:#f1f6f0!important;}
   .tab-content.active {animation:none!important;}
   .action-btn,.nerox-button,.nerox-chip,.catalog-text-btn,.nav-item,.subtab-btn,#catalog-grid .catalog-card,.nerox-card {transition:none!important;}
 }
+
+/* 0akfv */
+#spawner-pane .catalog-subbar {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:12px;
+  padding:13px 15px;
+  margin:12px 0;
+  border:1px solid #344538;
+  border-radius:9px;
+  background:#141d16;
+}
+#spawner-pane .catalog-hint-text {
+  color:#c9d8cb!important;
+  font-size:12.5px!important;
+  line-height:1.5;
+}
+#spawner-pane .catalog-selection-actions {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+}
+#spawner-pane #catalog-selection-count {
+  color:#e3f5e6!important;
+  font-size:12.5px!important;
+  font-weight:700;
+  margin-right:6px;
+}
+#spawner-pane button.catalog-text-btn,
+#spawner-pane #catalog-select-page-btn,
+#spawner-pane #catalog-clear-sel-btn {
+  appearance:none!important;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:34px;
+  padding:7px 12px!important;
+  border:1px solid #48674f!important;
+  border-radius:7px!important;
+  background:#223429!important;
+  color:#e5f4e8!important;
+  font-family:var(--nerox-font)!important;
+  font-size:12px!important;
+  font-weight:600!important;
+  line-height:1.3!important;
+  text-decoration:none!important;
+  white-space:nowrap;
+  box-shadow:none!important;
+  opacity:1!important;
+  transition:background-color .18s ease,border-color .18s ease!important;
+}
+#spawner-pane button.catalog-text-btn:hover {
+  background:#304b37!important;
+  border-color:#80b48a!important;
+  color:#fff!important;
+}
+#spawner-pane #catalog-clear-sel-btn[style*="display: none"],
+#spawner-pane #catalog-clear-sel-btn[style*="display:none"] {display:none!important;}
+#spawner-pane button.catalog-text-btn:focus-visible {
+  outline:2px solid #9dd8a9!important;
+  outline-offset:2px;
+}
+@media(max-width:680px) {
+  #spawner-pane .catalog-subbar {align-items:flex-start;}
+  #spawner-pane .catalog-selection-actions {width:100%;}
+}
