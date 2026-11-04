@@ -253,3 +253,65 @@ body {font-weight:400;letter-spacing:0;line-height:1.5;}
 .nerox-eyebrow {letter-spacing:.11em;}
 .catalog-toolbar input,
 .catalog-toolbar select {letter-spacing:0;}
+
+/* 0akfv */
+:root {
+  --nerox-font:"Aptos","Segoe UI",sans-serif;
+  --nerox-display:"Trebuchet MS","Aptos Display","Segoe UI",sans-serif;
+  --nerox-ease:cubic-bezier(.2,.7,.2,1);
+}
+body {color:#edf3ed;font-size:13.5px;line-height:1.55;-webkit-font-smoothing:antialiased;}
+.main-wrap main {padding-bottom:26px;}
+.sidebar {background:#0e120f;}
+.logo-section {min-height:56px;}
+.logo-name {font-size:17px;letter-spacing:-.035em;}
+.nav-links {gap:5px;}
+.nav-item {
+  padding:9px 12px;
+  border-radius:8px;
+  color:#bfcbbf;
+  transition:background-color .22s var(--nerox-ease),color .22s var(--nerox-ease),border-color .22s var(--nerox-ease);
+}
+.nav-item:hover {color:#f0f6ef;background:#202a22;}
+.nav-item.active {color:#e1f7e5;background:#213528;border-color:#486e50;}
+.subtab-strip {gap:6px;}
+.subtab-btn {border-radius:7px;transition:background-color .2s var(--nerox-ease),color .2s var(--nerox-ease),border-color .2s var(--nerox-ease);}
+.subtab-btn.active {color:#e6f6e9;}
+.card,.nerox-card,.nerox-hero {border-radius:11px;}
+.card {background:#141a16;}
+.card h2,.section-title {font-size:17px;line-height:1.3;font-weight:650;}
+.card p,.section-desc,.nerox-card p {line-height:1.65;}
+button {cursor:pointer;}
+button:disabled {cursor:not-allowed;}
+.action-btn,.nerox-button,.nerox-chip,.catalog-text-btn {
+  transition:background-color .2s var(--nerox-ease),border-color .2s var(--nerox-ease),color .2s var(--nerox-ease),transform .2s var(--nerox-ease);
+}
+.action-btn:not(:disabled):hover,.nerox-button:not(:disabled):hover {transform:translateY(-1px);}
+.action-btn:not(:disabled):active,.nerox-button:not(:disabled):active {transform:translateY(0);}
+.nerox-hero {padding:32px;background:#141c16;border-color:#35473a;}
+.nerox-hero h1 {font-size:clamp(26px,3vw,38px);line-height:1.16;}
+.nerox-hero p {max-width:560px;color:#c2cfc3;}
+.nerox-card {padding:20px;transition:transform .24s var(--nerox-ease),background-color .24s var(--nerox-ease),border-color .24s var(--nerox-ease);}
+.nerox-card:hover {transform:translateY(-2px);}
+.nerox-hero-mark {border-radius:12px;background:#1c2d20;}
+.nerox-button {border-radius:8px;}
+.nerox-section-header h2 {font-size:20px;}
+.nerox-quiet {text-decoration:underline;text-underline-offset:3px;}
+input,select,textarea {color:#f2f7f1!important;}
+input:focus-visible,select:focus-visible,textarea:focus-visible {outline:2px solid #8ccea0!important;outline-offset:2px;}
+select option {background:#171e19!important;color:#f1f6f0!important;}
+#catalog-grid .catalog-card {transition:transform .2s var(--nerox-ease),background-color .2s var(--nerox-ease),border-color .2s var(--nerox-ease);}
+#catalog-grid .catalog-card.is-selected {background:#233a2a!important;}
+#catalog-grid .catalog-card-name {font-size:13.5px!important;line-height:1.55!important;}
+#catalog-grid .catalog-card-meta {margin-top:9px;}
+#catalog-grid .catalog-card-paint-badge {font-size:11.5px!important;}
+#catalog-grid .catalog-card.is-selected .catalog-card-check {color:#112017;}
+.tab-content.active {animation:nerox-panel-in .23s var(--nerox-ease) both;}
+@keyframes nerox-panel-in {
+  from {opacity:.75;transform:translateY(5px);}
+  to {opacity:1;transform:translateY(0);}
+}
+@media(prefers-reduced-motion:reduce) {
+  .tab-content.active {animation:none!important;}
+  .action-btn,.nerox-button,.nerox-chip,.catalog-text-btn,.nav-item,.subtab-btn,#catalog-grid .catalog-card,.nerox-card {transition:none!important;}
+}
