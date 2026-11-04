@@ -49,3 +49,5 @@ body {
 @keyframes nerox-in {from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:960px) {.nerox-grid{grid-template-columns:1fr}.nerox-hero-mark{width:74px;height:74px;font-size:27px}}
 @media(prefers-reduced-motion:reduce) {#nerox-home-tab{animation:none}.nav-item,.nerox-button{transition:none}}
+
+.nerox-sidebar-mark { display:grid;place-items:center;width:28px;height:28px;border-radius:6px;background:#213a29;border:1px solid #356648;color:#9fdeb1;font-weight:800;font-size:12px;letter-spacing:-.06em; }
