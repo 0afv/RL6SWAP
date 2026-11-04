@@ -70,6 +70,10 @@ section = section.replace(
     'if let Some(ref sp) = save_path {\\n        applog::event(&format!("spawn_items_batch: successfully spawned {count} items into save {}", sp.display()));\\n    } else {\\n        applog::event(&format!("spawn_items_batch: successfully spawned {count} items into loadout state"));\\n    }'.replace(chr(92) + 'n', chr(10)),
     'applog::event(&format!("spawn_items_batch: wrote {count} items into save {}", save_path.display()));'
 )
+if 'let _ = savedata::spawn_item_native_ext' in section:
+    raise RuntimeError('spawn save patch not applied')
+if 'if let Some(ref sp) = save_path' in section:
+    raise RuntimeError('spawn logging patch not applied')
 backend = backend[:start] + section + backend[end:]
 launch_command = '''
 #[tauri::command]
