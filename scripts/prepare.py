@@ -15,6 +15,7 @@ if '<script src="main.js"></script>' not in page:
 
 page = page.replace('<title>VelocityRL</title>', '<title>Nerox6Swap</title>')
 page = page.replace('<span class="logo-name">VelocityRL</span>', '<span class="logo-name">Nerox6Swap</span>')
+page = page.replace('<img src="logo.svg" width="28" height="28" alt="">', '<span class="nerox-sidebar-mark" aria-hidden="true">N6</span>')
 page = page.replace('</head>', '    <link rel="stylesheet" href="nerox.css">\n</head>')
 page = page.replace('<script src="main.js"></script>', '<script src="main.js"></script>\n    <script src="nerox.js"></script>')
 page_path.write_text(page, encoding='utf-8')
