@@ -55,6 +55,22 @@ document.addEventListener('DOMContentLoaded', () => {
     <div class="nerox-disclaimer">Les suggestions ouvrent le catalogue existant. Elles n'appliquent aucune modification automatiquement et ne garantissent pas qu'une variante précise puisse être générée.</div>
   `;
   main.prepend(home);
+  const launch = document.createElement('button');
+  launch.type = 'button';
+  launch.className = 'nerox-button';
+  launch.textContent = 'Lancer Rocket League';
+  launch.addEventListener('click', async () => {
+    launch.disabled = true;
+    try {
+      await window.__TAURI__.core.invoke('nerox_launch_game');
+    } catch (error) {
+      alert(String(error));
+    } finally {
+      launch.disabled = false;
+    }
+  });
+  home.querySelector('.nerox-actions').prepend(launch);
+
 
   const suggestions = home.querySelector('#nerox-suggestions');
   const showSuggestions = () => {
