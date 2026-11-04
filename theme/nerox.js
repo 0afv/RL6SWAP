@@ -114,12 +114,12 @@ document.addEventListener('DOMContentLoaded', () => {
     donation.target = '_blank';
     donation.rel = 'noopener noreferrer';
     donation.addEventListener('click', async event => {
-      if (!window.__TAURI__?.shell?.open) return;
       event.preventDefault();
       try {
-        await window.__TAURI__.shell.open(donation.href);
-      } catch {
-        window.open(donation.href, '_blank', 'noopener,noreferrer');
+        await window.__TAURI__.core.invoke('plugin:shell|open', { path: donation.href });
+      } catch (error) {
+        console.error(error);
+        alert('Impossible d’ouvrir PayPal. Adresse : ' + donation.href);
       }
     });
     footer.prepend(donation);
@@ -245,10 +245,15 @@ document.addEventListener('DOMContentLoaded', () => {
     siteBtn.innerHTML = '<span class="nerox-nav-icon" aria-hidden="true">↗</span><span class="nerox-nav-label">Discord</span>';
     siteBtn.setAttribute('role', 'link');
     siteBtn.setAttribute('tabindex', '0');
-    const openDiscord = event => {
+    const openDiscord = async event => {
       event.preventDefault();
       event.stopImmediatePropagation();
-      window.open('https://discord.gg/NPYcZQq3A', '_blank', 'noopener,noreferrer');
+      try {
+        await window.__TAURI__.core.invoke('plugin:shell|open', { path: 'https://discord.gg/NPYcZQq3A' });
+      } catch (error) {
+        console.error(error);
+        alert('Impossible d’ouvrir Discord. Adresse : https://discord.gg/NPYcZQq3A');
+      }
     };
     siteBtn.addEventListener('click', openDiscord, true);
     siteBtn.addEventListener('keydown', event => {
