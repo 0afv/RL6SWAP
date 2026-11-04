@@ -183,5 +183,112 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+
+  const symbols = {
+    home:'⌂',box:'◇',equip:'≡',title:'▤',rank:'✧',name:'♙',texture:'▧',
+    map:'▣',friend:'♧',track:'⌁',overlay:'▱',more:'⋯',launch:'▷',
+    console:'▣',update:'↓',profile:'◉',donate:'♡',settings:'⚙',
+    camera:'◫',misc:'⋯'
+  };
+  const entries = [
+    ['nerox-home-tab','Accueil','home'],
+    ['swapper-tab','Objets','box'],
+    ['swapper-tab','Équiper','equip','swaps-pane'],
+    ['titles-tab','Titres','title'],
+    ['ranks-tab','Rang visuel','rank'],
+    ['customization-tab','Nom visuel','name','custom-names-pane'],
+    ['customization-tab','Textures','texture'],
+    ['maps-tab','Cartes Workshop','map'],
+    ['tracker-tab','Suivi','track'],
+    ['tracker-tab','Superpositions','overlay'],
+    ['misc-tab','Autres options','more'],
+    ['camera-tab','Caméra','camera']
+  ];
+  const existing = Array.from(nav.querySelectorAll('.nav-item'));
+  const originals = new Map(existing.map(item => [item.dataset.tab,item]));
+  const links = [];
+  nav.replaceChildren();
+  entries.forEach(([tab,label,icon,pane]) => {
+    if (!document.getElementById(tab)) return;
+    const item = pane ? document.createElement('div') : originals.get(tab) || document.createElement('div');
+    item.className = 'nav-item nerox-nav-item';
+    item.dataset.tab = tab;
+    item.dataset.neroxLabel = label;
+    item.removeAttribute('data-i18n');
+    item.innerHTML = '<span class="nerox-nav-icon" aria-hidden="true">' + symbols[icon] + '</span><span class="nerox-nav-label">' + label + '</span>';
+    if (pane) {
+      item.addEventListener('click', () => {
+        const parent = originals.get(tab);
+        if (parent) parent.click();
+        document.querySelector('[data-subtab="' + pane + '"]')?.click();
+      });
+    }
+    nav.append(item);
+    links.push(item);
+  });
+  nav.addEventListener('click', event => {
+    const item = event.target.closest('.nerox-nav-item');
+    if (!item) return;
+    links.forEach(link => link.classList.remove('active'));
+    item.classList.add('active');
+  });
+  const settingsBtn = document.getElementById('settings-btn');
+  if (settingsBtn) {
+    settingsBtn.removeAttribute('data-i18n');
+    settingsBtn.classList.add('nerox-nav-item');
+    settingsBtn.innerHTML = '<span class="nerox-nav-icon" aria-hidden="true">⚙</span><span class="nerox-nav-label">Paramètres</span>';
+  }
+  const siteBtn = document.getElementById('website-btn');
+  if (siteBtn) {
+    siteBtn.removeAttribute('data-i18n');
+    siteBtn.classList.add('nerox-nav-item');
+    siteBtn.innerHTML = '<span class="nerox-nav-icon" aria-hidden="true">↗</span><span class="nerox-nav-label">Site web</span>';
+  }
+  const donate = footer?.querySelector('.nerox-donate');
+  if (donate) donate.innerHTML = '<span class="nerox-nav-icon" aria-hidden="true">♡</span><span>Soutenir le projet</span>';
+
+  const settingsModal = document.querySelector('#settings-modal .modal');
+  if (settingsModal) {
+    const panel = document.createElement('div');
+    panel.className = 'nerox-theme-settings settings-group';
+    panel.innerHTML = `
+      <div class="nerox-theme-heading">Apparence</div>
+      <label for="nerox-theme-mode">Thème</label>
+      <select id="nerox-theme-mode">
+        <option value="dark">Sombre</option>
+        <option value="light">Clair</option>
+      </select>
+      <label>Couleur d'accentuation</label>
+      <div class="nerox-colors" role="group" aria-label="Couleur d'accentuation">
+        <button type="button" data-nerox-color="green" aria-label="Vert" title="Vert"></button>
+        <button type="button" data-nerox-color="blue" aria-label="Bleu" title="Bleu"></button>
+        <button type="button" data-nerox-color="red" aria-label="Rouge" title="Rouge"></button>
+        <button type="button" data-nerox-color="yellow" aria-label="Jaune" title="Jaune"></button>
+        <button type="button" data-nerox-color="purple" aria-label="Violet" title="Violet"></button>
+      </div>
+    `;
+    settingsModal.querySelector('.modal-header')?.after(panel);
+    const mode = panel.querySelector('#nerox-theme-mode');
+    const apply = () => {
+      const theme = localStorage.getItem('nerox-theme') || 'dark';
+      const accent = localStorage.getItem('nerox-accent') || 'green';
+      document.documentElement.dataset.neroxTheme = theme;
+      document.documentElement.dataset.neroxAccent = accent;
+      mode.value = theme;
+      panel.querySelectorAll('[data-nerox-color]').forEach(button => {
+        button.setAttribute('aria-pressed', String(button.dataset.neroxColor === accent));
+      });
+    };
+    mode.addEventListener('change', () => {
+      localStorage.setItem('nerox-theme', mode.value);
+      apply();
+    });
+    panel.querySelectorAll('[data-nerox-color]').forEach(button => button.addEventListener('click', () => {
+      localStorage.setItem('nerox-accent', button.dataset.neroxColor);
+      apply();
+    }));
+    apply();
+  }
+
   homeLink.click();
 });
