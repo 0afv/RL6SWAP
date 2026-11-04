@@ -6,6 +6,10 @@ on:
     branches:
       - main
 
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   windows:
     runs-on: windows-latest
@@ -22,8 +26,18 @@ jobs:
         run: |
           git clone https://github.com/bitsfdb/VelocityRL.git upstream
           git -C upstream checkout 8dc305d0613721308d8f7c9ad7ec9872b7f9f83e
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: upstream/src-tauri -> target
+          cache-on-failure: true
       - name: Theme
         run: python scripts/prepare.py upstream
+      - name: Npm cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-windows-${{ hashFiles('upstream/package-lock.json') }}
+          restore-keys: npm-windows-
       - name: Dependencies
         working-directory: upstream
         run: npm ci
