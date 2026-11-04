@@ -47,7 +47,7 @@ fr.setdefault('swapper', {}).update({
     'clear_selection': 'Effacer la sélection',
     'spawn_selected': 'Générer la sélection',
 })
-fr_path.write_text(json.dumps(fr, ensure_ascii=False, indent=2) + '\\n', encoding='utf-8')
+fr_path.write_text(json.dumps(fr, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 
 shutil.copy2(project / 'theme' / 'nerox-logo.svg', ui / 'nerox-logo.svg')
 shutil.copy2(project / 'theme' / 'nerox.css', ui / 'nerox.css')
