@@ -71,6 +71,26 @@ section = section.replace(
     'applog::event(&format!("spawn_items_batch: wrote {count} items into save {}", save_path.display()));'
 )
 backend = backend[:start] + section + backend[end:]
+launch_command = '''
+#[tauri::command]
+fn nerox_launch_game() -> Result<(), String> {
+    #[cfg(target_os = "windows")]
+    {
+        std::process::Command::new("cmd")
+            .args(["/C", "start", "", "com.epicgames.launcher://apps/Sugar?action=launch&silent=true"])
+            .spawn()
+            .map_err(|e| e.to_string())?;
+        Ok(())
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        Err("Windows only".to_string())
+    }
+}
+
+'''
+backend = backend.replace('#[tauri::command]\nasync fn spawn_items_batch(', launch_command + '#[tauri::command]\nasync fn spawn_items_batch(')
+backend = backend.replace('            spawn_items_batch,', '            spawn_items_batch,\n            nerox_launch_game,')
 backend_path.write_text(backend, encoding='utf-8')
 
 shutil.copy2(project / 'theme' / 'nerox-logo.svg', ui / 'nerox-logo.svg')
