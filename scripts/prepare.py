@@ -59,15 +59,15 @@ section = section.replace(
     'let save_path = savedata::locate_latest_save().map_err(|e| format!("Rocket League save not found: {e}"))?;'
 )
 section = section.replace(
-    'if let Some(ref sp) = save_path {\\n                let slot_idx = savedata::slot_name_to_index(&wanted.slot);\\n                let base_pid = Some(wid);\\n                let _ = savedata::spawn_item_native_ext(sp, wid, paint_id, slot_idx, base_pid);\\n            }',
-    'let slot_idx = savedata::slot_name_to_index(&wanted.slot);\\n            let base_pid = Some(wid);\\n            savedata::spawn_item_native_ext(&save_path, wid, paint_id, slot_idx, base_pid)\\n                .map_err(|e| format!("Failed to save item {wid}: {e}"))?;'
+    'if let Some(ref sp) = save_path {\\n                let slot_idx = savedata::slot_name_to_index(&wanted.slot);\\n                let base_pid = Some(wid);\\n                let _ = savedata::spawn_item_native_ext(sp, wid, paint_id, slot_idx, base_pid);\\n            }'.replace(chr(92) + 'n', chr(10)),
+    'let slot_idx = savedata::slot_name_to_index(&wanted.slot);\\n            let base_pid = Some(wid);\\n            savedata::spawn_item_native_ext(&save_path, wid, paint_id, slot_idx, base_pid)\\n                .map_err(|e| format!("Failed to save item {wid}: {e}"))?;'.replace(chr(92) + 'n', chr(10))
 )
 section = section.replace(
     'let _ = sync_all_swaps_to_tagame(&app, &cooked, &swaps).await;',
     'sync_all_swaps_to_tagame(&app, &cooked, &swaps).await?;'
 )
 section = section.replace(
-    'if let Some(ref sp) = save_path {\\n        applog::event(&format!("spawn_items_batch: successfully spawned {count} items into save {}", sp.display()));\\n    } else {\\n        applog::event(&format!("spawn_items_batch: successfully spawned {count} items into loadout state"));\\n    }',
+    'if let Some(ref sp) = save_path {\\n        applog::event(&format!("spawn_items_batch: successfully spawned {count} items into save {}", sp.display()));\\n    } else {\\n        applog::event(&format!("spawn_items_batch: successfully spawned {count} items into loadout state"));\\n    }'.replace(chr(92) + 'n', chr(10)),
     'applog::event(&format!("spawn_items_batch: wrote {count} items into save {}", save_path.display()));'
 )
 backend = backend[:start] + section + backend[end:]
