@@ -76,8 +76,8 @@ launch_command = '''
 fn nerox_launch_game() -> Result<(), String> {
     #[cfg(target_os = "windows")]
     {
-        std::process::Command::new("cmd")
-            .args(["/C", "start", "", "com.epicgames.launcher://apps/Sugar?action=launch&silent=true"])
+        std::process::Command::new("explorer.exe")
+            .arg("com.epicgames.launcher://apps/Sugar?action=launch&silent=true")
             .spawn()
             .map_err(|e| e.to_string())?;
         Ok(())
