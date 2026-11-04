@@ -125,5 +125,63 @@ document.addEventListener('DOMContentLoaded', () => {
     footer.prepend(donation);
   }
 
+
+  const swapper = document.querySelector('#swapper-tab');
+  const catalog = document.querySelector('#spawner-pane');
+  const search = document.querySelector('#catalog-search-input');
+  const category = document.querySelector('#catalog-category-select');
+  const paint = document.querySelector('#catalog-paint-select');
+
+  if (catalog && search && category) {
+    const quick = document.createElement('div');
+    quick.className = 'nerox-quick';
+    quick.innerHTML = `
+      <div>
+        <div class="nerox-quick-title">Recherche rapide</div>
+        <small>Retrouve une carrosserie ou un objet sans parcourir toute la liste.</small>
+      </div>
+      <div class="nerox-quick-actions">
+        <button type="button" class="nerox-chip" data-nerox-search="Fennec">Fennec</button>
+        <button type="button" class="nerox-chip" data-nerox-search="Octane">Octane</button>
+        <button type="button" class="nerox-chip" data-nerox-search="Dominus">Dominus</button>
+        <button type="button" class="nerox-chip" data-nerox-search="">Tout voir</button>
+      </div>
+    `;
+    catalog.prepend(quick);
+    quick.querySelectorAll('[data-nerox-search]').forEach(button => {
+      button.addEventListener('click', () => {
+        category.value = button.dataset.neroxSearch ? 'Body' : 'All';
+        category.dispatchEvent(new Event('change', {bubbles:true}));
+        search.value = button.dataset.neroxSearch;
+        search.dispatchEvent(new Event('input', {bubbles:true}));
+        search.focus();
+      });
+    });
+    const tip = document.createElement('p');
+    tip.className = 'nerox-tip';
+    tip.innerHTML = 'Choisis une catégorie, un objet et sa peinture avant de lancer une action. <kbd>Ctrl</kbd> + <kbd>K</kbd> pour rechercher.';
+    quick.after(tip);
+  }
+
+  if (swapper && paint) {
+    const hint = document.createElement('p');
+    hint.className = 'nerox-tip';
+    hint.textContent = 'Les couleurs dépendent des variantes réellement prises en charge par le jeu et le moteur.';
+    const toolbar = swapper.querySelector('.catalog-toolbar');
+    if (toolbar) toolbar.after(hint);
+  }
+
+  document.addEventListener('keydown', event => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && search) {
+      event.preventDefault();
+      const tab = nav.querySelector('[data-tab="swapper-tab"]');
+      if (tab) tab.click();
+      const pane = swapper?.querySelector('[data-subtab="spawner-pane"]');
+      if (pane) pane.click();
+      search.focus();
+      search.select();
+    }
+  });
+
   homeLink.click();
 });
