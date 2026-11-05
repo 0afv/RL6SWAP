@@ -133,7 +133,7 @@ document.addEventListener('DOMContentLoaded', () => {
     donation.addEventListener('click', async event => {
       event.preventDefault();
       try {
-        await window.__TAURI__.core.invoke('plugin:shell|open', { path: donation.href });
+        await window.__TAURI__.core.invoke('nerox_open_link', { target: 'paypal' });
       } catch (error) {
         console.error(error);
         alert('Impossible d’ouvrir PayPal. Adresse : ' + donation.href);
@@ -266,7 +266,7 @@ document.addEventListener('DOMContentLoaded', () => {
       event.preventDefault();
       event.stopImmediatePropagation();
       try {
-        await window.__TAURI__.core.invoke('plugin:shell|open', { path: 'https://discord.gg/NPYcZQq3A' });
+        await window.__TAURI__.core.invoke('nerox_open_link', { target: 'discord' });
       } catch (error) {
         console.error(error);
         alert('Impossible d’ouvrir Discord. Adresse : https://discord.gg/NPYcZQq3A');
