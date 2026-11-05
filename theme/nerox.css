@@ -546,3 +546,51 @@ select option {background:#171e19!important;color:#f1f6f0!important;}
 .nerox-card:hover {transform:translateY(-3px);}
 @media(max-width:800px) {.nerox-hero-logo {display:none;}.nerox-grid {grid-template-columns:1fr;}}
 @media(prefers-reduced-motion:reduce) {.tab-content.active{animation:none!important;}.nerox-card:hover{transform:none!important;}}
+
+.nerox-hero, .nerox-grid, .nerox-card, .nerox-quick, .nerox-actions {
+  min-width: 0;
+}
+.nerox-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(120px, 28%);
+  align-items: center;
+  gap: 20px;
+}
+.nerox-hero > div, .nerox-card, .nerox-nav-label, .nav-item {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.nerox-hero-logo img, .nerox-hero-mark img {
+  display: block;
+  max-width: 100%;
+  max-height: 190px;
+  object-fit: contain;
+}
+.nerox-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 14px;
+}
+.nerox-actions, .nerox-quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.nerox-actions button, .nerox-quick-actions button {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.nerox-nav-item, .nerox-donate {
+  min-height: 38px;
+  align-items: center;
+  gap: 10px;
+}
+.nerox-nav-icon {
+  flex: 0 0 20px;
+  text-align: center;
+}
+@media (max-width: 850px) {
+  .nerox-hero { grid-template-columns: minmax(0, 1fr); }
+  .nerox-hero-mark { display: none; }
+}
