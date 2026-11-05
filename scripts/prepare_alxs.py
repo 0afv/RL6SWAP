@@ -129,3 +129,44 @@ if old_probe not in catalog or old_match not in catalog:
     raise RuntimeError("Coalesced parser changed")
 catalog = catalog.replace(old_probe, new_probe).replace(old_match, new_match)
 catalog_path.write_text(catalog, encoding="utf-8")
+
+mod_path = root / "src-tauri" / "src" / "catalog" / "mod.rs"
+mod = mod_path.read_text(encoding="utf-8")
+old = """    let products = source::from_game(game.unwrap_or_default());
+    let index = resolver::PackageIndex::scan(&install.cooked_dir).map_err(AppError::Io)?;
+    let mut snap = build_snapshot(&products, &index, build);"""
+new = """    let index = resolver::PackageIndex::scan(&install.cooked_dir).map_err(AppError::Io)?;
+    let products = if let Some(game) = game {
+        source::from_game(game)
+    } else {
+        let mut found = Vec::new();
+        if let Ok(entries) = std::fs::read_dir(&install.cooked_dir) {
+            for entry in entries.flatten() {
+                let name = entry.file_name().to_string_lossy().into_owned();
+                if !name.to_ascii_lowercase().ends_with(".upk") {
+                    continue;
+                }
+                let asset = resolver::package_base(&name);
+                if asset.to_ascii_lowercase().ends_with("_t") {
+                    continue;
+                }
+                if let Some(slot) = game_db::slot_from_asset(asset) {
+                    found.push(source::Product {
+                        id: game_db::synthetic_id(asset),
+                        slot,
+                        asset: asset.to_string(),
+                        label_fr: source::humanize(asset),
+                        label_en: Some(source::humanize(asset)),
+                    });
+                }
+            }
+        }
+        found.sort_by(|a, b| a.asset.cmp(&b.asset));
+        found.dedup_by(|a, b| a.asset.eq_ignore_ascii_case(&b.asset));
+        tracing::info!(items = found.len(), "catalogue derived from local packages");
+        found
+    };
+    let mut snap = build_snapshot(&products, &index, build);"""
+if old not in mod:
+    raise RuntimeError("Catalog build changed")
+mod_path.write_text(mod.replace(old, new), encoding="utf-8")
