@@ -98,6 +98,32 @@ fn nerox_launch_game() -> Result<(), String> {
 '''
 backend = backend.replace('#[tauri::command]\nasync fn spawn_items_batch(', launch_command + '#[tauri::command]\nasync fn spawn_items_batch(')
 backend = backend.replace('            spawn_items_batch,', '            spawn_items_batch,\n            nerox_launch_game,')
+backend = backend.replace('            nerox_launch_game,', '            nerox_launch_game,\\n            nerox_open_link,')
+link_command = '''
+#[tauri::command]
+fn nerox_open_link(target: String) -> Result<(), String> {
+    let url = match target.as_str() {
+        "discord" => "https://discord.gg/NPYcZQq3A",
+        "paypal" => "https://www.paypal.com/paypalme/6kwizzy",
+        _ => return Err("Unknown link".to_string()),
+    };
+    #[cfg(target_os = "windows")]
+    {
+        std::process::Command::new("rundll32.exe")
+            .args(["url.dll,FileProtocolHandler", url])
+            .spawn()
+            .map_err(|e| e.to_string())?;
+        Ok(())
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        Err("Windows only".to_string())
+    }
+}
+
+'''
+backend = backend.replace('#[tauri::command]\\nasync fn spawn_items_batch(', link_command + '#[tauri::command]\\nasync fn spawn_items_batch(')
+
 backend_path.write_text(backend, encoding='utf-8')
 
 shutil.copy2(project / 'theme' / 'nerox-logo.svg', ui / 'nerox-logo.svg')
