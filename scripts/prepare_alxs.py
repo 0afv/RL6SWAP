@@ -75,3 +75,33 @@ title = title.replace('import appLogo from "@/assets/alxs-rl-mod-logo-source.png
 title_path.write_text(title, encoding="utf-8")
 
 shutil.copy2(project / "theme" / "nerox-icon.svg", root / "public" / "nerox-icon.svg")
+
+catalog_path = root / "src-tauri" / "src" / "catalog" / "game_db.rs"
+catalog = catalog_path.read_text(encoding="utf-8")
+old = """    let bytes = std::fs::read(&path).ok()?;
+    let files = open_coalesced(&bytes, ring)?;
+    let labels = product_labels(&files);
+    (!labels.is_empty()).then_some(labels)"""
+new = """    let bytes = match std::fs::read(&path) {
+        Ok(bytes) => bytes,
+        Err(error) => {
+            tracing::warn!(file = %path.display(), %error, "localisation file unavailable");
+            return None;
+        }
+    };
+    let files = match open_coalesced(&bytes, ring) {
+        Some(files) => files,
+        None => {
+            tracing::warn!(file = %path.display(), bytes = bytes.len(), keys = ring.len(), "localisation archive could not be decoded");
+            return None;
+        }
+    };
+    let labels = product_labels(&files);
+    if labels.is_empty() {
+        tracing::warn!(file = %path.display(), archives = files.len(), "localisation archive contains no recognised product labels");
+        return None;
+    }
+    Some(labels)"""
+if old not in catalog:
+    raise RuntimeError("Catalog reader changed")
+catalog_path.write_text(catalog.replace(old, new), encoding="utf-8")
