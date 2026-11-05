@@ -104,4 +104,28 @@ new = """    let bytes = match std::fs::read(&path) {
     Some(labels)"""
 if old not in catalog:
     raise RuntimeError("Catalog reader changed")
-catalog_path.write_text(catalog.replace(old, new), encoding="utf-8")
+
+catalog = catalog.replace(old, new)
+old_probe = """    for key in ring.keys() {
+        let probe = crypto::ecb_decrypt(head, key);"""
+new_probe = """    let mut candidates = 0usize;
+    for key in ring.keys() {
+        let probe = crypto::ecb_decrypt(head, key);"""
+old_match = """        let plain = crypto::ecb_decrypt(&bytes[..usable], key);
+        if let Some(parsed) = parse_coalesced(&plain) {
+            return Some(parsed);
+        }
+    }
+    None"""
+new_match = """        candidates += 1;
+        let plain = crypto::ecb_decrypt(&bytes[..usable], key);
+        if let Some(parsed) = parse_coalesced(&plain) {
+            return Some(parsed);
+        }
+    }
+    tracing::warn!(keys = ring.len(), candidates, bytes = bytes.len(), "no AES key produced a valid coalesced archive");
+    None"""
+if old_probe not in catalog or old_match not in catalog:
+    raise RuntimeError("Coalesced parser changed")
+catalog = catalog.replace(old_probe, new_probe).replace(old_match, new_match)
+catalog_path.write_text(catalog, encoding="utf-8")
