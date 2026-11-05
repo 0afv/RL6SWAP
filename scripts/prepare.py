@@ -122,7 +122,7 @@ fn nerox_open_link(target: String) -> Result<(), String> {
 }
 
 '''
-backend = backend.replace('#[tauri::command]\nasync fn spawn_items_batch(', link_command + '#[tauri::command]\\nasync fn spawn_items_batch(')
+backend = backend.replace('#[tauri::command]\nasync fn spawn_items_batch(', link_command + '#[tauri::command]\nasync fn spawn_items_batch(')
 
 backend_path.write_text(backend, encoding='utf-8')
 
