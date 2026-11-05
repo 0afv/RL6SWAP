@@ -98,7 +98,7 @@ fn nerox_launch_game() -> Result<(), String> {
 '''
 backend = backend.replace('#[tauri::command]\nasync fn spawn_items_batch(', launch_command + '#[tauri::command]\nasync fn spawn_items_batch(')
 backend = backend.replace('            spawn_items_batch,', '            spawn_items_batch,\n            nerox_launch_game,')
-backend = backend.replace('            nerox_launch_game,', '            nerox_launch_game,\\n            nerox_open_link,')
+backend = backend.replace('            nerox_launch_game,', '            nerox_launch_game,\n            nerox_open_link,')
 link_command = '''
 #[tauri::command]
 fn nerox_open_link(target: String) -> Result<(), String> {
@@ -122,7 +122,7 @@ fn nerox_open_link(target: String) -> Result<(), String> {
 }
 
 '''
-backend = backend.replace('#[tauri::command]\\nasync fn spawn_items_batch(', link_command + '#[tauri::command]\\nasync fn spawn_items_batch(')
+backend = backend.replace('#[tauri::command]\nasync fn spawn_items_batch(', link_command + '#[tauri::command]\\nasync fn spawn_items_batch(')
 
 backend_path.write_text(backend, encoding='utf-8')
 
