@@ -62,3 +62,16 @@ if old not in install:
     raise RuntimeError("Install detection section changed")
 install = install.replace(old, new)
 install_path.write_text(install, encoding="utf-8")
+
+for language in ("fr", "en"):
+    locale_path = root / "src" / "lib" / "i18n" / "locales" / language / "common.json"
+    locale = json.loads(locale_path.read_text(encoding="utf-8"))
+    locale["app"]["name"] = "Nerox6Swap"
+    locale_path.write_text(json.dumps(locale, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+title_path = root / "src" / "components" / "shell" / "TitleBar.tsx"
+title = title_path.read_text(encoding="utf-8")
+title = title.replace('import appLogo from "@/assets/alxs-rl-mod-logo-source.png";', 'const appLogo = "/nerox-icon.svg";')
+title_path.write_text(title, encoding="utf-8")
+
+shutil.copy2(project / "theme" / "nerox-icon.svg", root / "public" / "nerox-icon.svg")
