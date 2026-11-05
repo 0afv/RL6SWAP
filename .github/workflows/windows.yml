@@ -32,6 +32,9 @@ jobs:
       - name: Dependencies
         working-directory: upstream
         run: bun install --frozen-lockfile
+      - name: App icon
+        working-directory: upstream
+        run: bunx tauri icon public/nerox-icon.svg
       - name: Build
         working-directory: upstream
         run: bun run prod
