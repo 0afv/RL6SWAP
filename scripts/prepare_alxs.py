@@ -26,3 +26,39 @@ sidebar = sidebar.replace('bg-[rgb(10_11_15/0.55)] backdrop-blur-xl', 'bg-[#1113
 sidebar_path.write_text(sidebar, encoding="utf-8")
 
 shutil.copy2(project / "theme" / "alxs.css", root / "public" / "nerox.css")
+
+install_path = root / "src-tauri" / "src" / "game" / "install.rs"
+install = install_path.read_text(encoding="utf-8")
+old = """    if let Some(root) = cfg.rl_install_override {
+        return RlInstall::from_root(root, InstallSource::Manual)
+            .ok_or(AppError::RocketLeagueNotFound);
+    }
+    detect().ok_or(AppError::RocketLeagueNotFound)"""
+new = """    if let Some(root) = cfg.rl_install_override {
+        if let Some(found) = RlInstall::from_root(root, InstallSource::Manual) {
+            return Ok(found);
+        }
+    }
+    detect().ok_or(AppError::RocketLeagueNotFound)"""
+if old not in install:
+    raise RuntimeError("Install override section changed")
+install = install.replace(old, new)
+old = """    detect_epic()
+        .and_then(|r| RlInstall::from_root(r, InstallSource::Epic))
+        .or_else(|| detect_steam().and_then(|r| RlInstall::from_root(r, InstallSource::Steam)))"""
+new = """    detect_epic()
+        .and_then(|r| RlInstall::from_root(r, InstallSource::Epic))
+        .or_else(|| detect_steam().and_then(|r| RlInstall::from_root(r, InstallSource::Steam)))
+        .or_else(|| {
+            for drive in 'C'..='Z' {
+                let root = PathBuf::from(format!("{drive}:\\\\epicgames\\\\rocketleague"));
+                if let Some(found) = RlInstall::from_root(root, InstallSource::Epic) {
+                    return Some(found);
+                }
+            }
+            None
+        })"""
+if old not in install:
+    raise RuntimeError("Install detection section changed")
+install = install.replace(old, new)
+install_path.write_text(install, encoding="utf-8")
