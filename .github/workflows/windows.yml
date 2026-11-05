@@ -17,40 +17,24 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
+      - uses: oven-sh/setup-bun@v2
       - uses: dtolnay/rust-toolchain@stable
       - name: Source
         shell: pwsh
         run: |
-          git clone https://github.com/bitsfdb/VelocityRL.git upstream
-          git -C upstream checkout 8dc305d0613721308d8f7c9ad7ec9872b7f9f83e
+          git clone https://github.com/ALXS-GitHub/ALXS-RL-Mod.git upstream
+          git -C upstream rev-parse HEAD
+      - name: Theme
+        run: python scripts/prepare_alxs.py upstream
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: upstream/src-tauri -> target
-          cache-on-failure: true
-      - name: Theme
-        run: python scripts/prepare.py upstream
-      - name: Npm cache
-        uses: actions/cache@v4
-        with:
-          path: ~/.npm
-          key: npm-windows-${{ hashFiles('upstream/package-lock.json') }}
-          restore-keys: npm-windows-
       - name: Dependencies
         working-directory: upstream
-        run: npm ci
-      - name: App icon
-        working-directory: upstream
-        shell: pwsh
-        run: |
-          npm install --no-save sharp
-          node -e "require('sharp')('ui/nerox-logo.svg').resize(512,512,{fit:'contain',background:'#101010'}).png().toFile('src-tauri/icons/nerox-icon.png').catch(e=>{console.error(e);process.exit(1)})"
-          npx tauri icon src-tauri/icons/nerox-icon.png
+        run: bun install --frozen-lockfile
       - name: Build
         working-directory: upstream
-        run: npx tauri build --bundles nsis
+        run: bun run prod
       - uses: actions/upload-artifact@v4
         with:
           name: Nerox6Swap-Windows
