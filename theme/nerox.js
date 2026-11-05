@@ -63,6 +63,7 @@ document.addEventListener('DOMContentLoaded', () => {
     launch.disabled = true;
     try {
       await window.__TAURI__.core.invoke('nerox_launch_game');
+      launch.textContent = 'Lancement demandé à Epic Games';
     } catch (error) {
       alert(String(error));
     } finally {
