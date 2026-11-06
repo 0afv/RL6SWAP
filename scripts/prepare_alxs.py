@@ -513,3 +513,56 @@ new = """    #[test]
 if old not in recolor:
     raise RuntimeError("Recolor tests changed")
 recolor_path.write_text(recolor.replace(old, new, 1), encoding="utf-8")
+
+
+texture_path = root / "src-tauri" / "src" / "swap" / "texture_color.rs"
+texture = texture_path.read_text(encoding="utf-8")
+old = """    out
+}
+
+fn decode(cooked: &Path, body: &[u8], t: &Texture2D, max_width: u32) -> Option<RgbaImage> {"""
+new = """    for t in textures {
+        let name = t.name.to_ascii_lowercase();
+        if (name.ends_with("_d") || name.contains("diffuse"))
+            && !out.iter().any(|(item, _)| item.export_index == t.export_index)
+        {
+            out.push((t, String::new()));
+        }
+    }
+    out
+}
+
+fn decode(cooked: &Path, body: &[u8], t: &Texture2D, max_width: u32) -> Option<RgbaImage> {"""
+if old not in texture:
+    raise RuntimeError("Texture discovery changed")
+texture = texture.replace(old, new, 1)
+old = """    #[test]
+    fn colour_textures_are_diffuse_ones() {"""
+new = """    #[test]
+    fn colour_textures_are_diffuse_ones() {"""
+if old not in texture:
+    raise RuntimeError("Texture test insertion changed")
+texture_path.write_text(texture, encoding="utf-8")
+
+engine_path = root / "src-tauri" / "src" / "swap" / "engine.rs"
+engine = engine_path.read_text(encoding="utf-8")
+old = """        if req.color_mode == ColorMode::Exact {"""
+if old in engine:
+    raise RuntimeError("Expected black paint patch is missing")
+old = """        let mut textures_changed = false;
+        if mode == ColorMode::Exact {"""
+new = """        let mut textures_changed = false;
+        if mode == ColorMode::Exact || req.slot == crate::catalog::Slot::Decal {"""
+if old not in engine:
+    raise RuntimeError("Exact colour engine changed")
+engine = engine.replace(old, new, 1)
+old = """        out = recolor(out, &keys, target, mode, textures_changed)?;"""
+new = """        let mode = if req.slot == crate::catalog::Slot::Decal {
+            ColorMode::Exact
+        } else {
+            mode
+        };
+        out = recolor(out, &keys, target, mode, textures_changed)?;"""
+if old not in engine:
+    raise RuntimeError("Recolor call changed")
+engine_path.write_text(engine.replace(old, new, 1), encoding="utf-8")
