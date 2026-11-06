@@ -291,10 +291,11 @@ for lang in ("FRA", "INT"):
         if len(products) < 1000:
             raise RuntimeError("Incomplete item catalog")
         for item in products:
-            asset = str(item.get("internal_name", "")).lower()
+            asset = str(item.get("internal_name", "")).strip().lower()
             name = item.get("name")
             if asset and isinstance(name, str) and name.strip():
                 names.setdefault(asset, {})["fr" if lang == "FRA" else "en"] = name.strip()
+        print(f"Catalog {lang}: {len(products)} products, {len(names)} assets")
     except Exception as error:
         print(f"Catalog {lang}: {error}", file=sys.stderr)
 
@@ -307,8 +308,24 @@ constants = 'import names from "./names.json";\n' + constants
 old = """export function itemLabel(item: Pick<CatalogItem, "labelFr" | "labelEn">): string {
   return i18n.language === "fr" ? item.labelFr : item.labelEn;
 }"""
-new = """export function itemNames(item: Pick<CatalogItem, "asset" | "labelFr" | "labelEn">) {
-  const record = (names as Record<string, { fr?: string; en?: string }>)[item.asset.toLowerCase()];
+new = """const catalogNames = names as Record<string, { fr?: string; en?: string }>;
+
+function lookupName(asset: string) {
+  const key = asset.toLowerCase().replace(/\\.upk$/i, "");
+  const candidates = [
+    key,
+    key.replace(/_sf$/, ""),
+    key.replace(/_t$/, ""),
+    key.replace(/_t_sf$/, ""),
+  ];
+  for (const candidate of candidates) {
+    if (catalogNames[candidate]) return catalogNames[candidate];
+  }
+  return undefined;
+}
+
+export function itemNames(item: Pick<CatalogItem, "asset" | "labelFr" | "labelEn">) {
+  const record = lookupName(item.asset);
   return {
     fr: record?.fr ?? record?.en ?? item.labelFr,
     en: record?.en ?? record?.fr ?? item.labelEn,
