@@ -349,3 +349,94 @@ new = """      const labels = itemNames(i);
 if old not in items:
     raise RuntimeError("Search mapping changed")
 items_path.write_text(items.replace(old, new), encoding="utf-8")
+
+
+# Reference products are matched to installed packages before being displayed.
+reference_path = Path(__file__).resolve().parents[1] / "catalog" / "items.tsv"
+if not reference_path.is_file():
+    raise RuntimeError("Missing reference product catalog")
+reference_target = root / "src-tauri" / "src" / "catalog" / "items.tsv"
+reference_target.write_bytes(reference_path.read_bytes())
+
+source_path = root / "src-tauri" / "src" / "catalog" / "source.rs"
+source = source_path.read_text(encoding="utf-8")
+anchor = "/// `WHEEL_AlphaRim`"
+reference_code = """pub fn from_reference() -> Vec<Product> {
+    include_str!("items.tsv")
+        .lines()
+        .filter_map(|line| {
+            let parts: Vec<&str> = line.split('\\t').collect();
+            if parts.len() != 7 {
+                return None;
+            }
+            let id = parts[0].parse::<u32>().ok()?;
+            let slot = match parts[1] {
+                "Body" => Slot::Body,
+                "Decal" => Slot::Decal,
+                "Wheels" => Slot::Wheels,
+                "Rocket Boost" => Slot::Boost,
+                "Topper" => Slot::Topper,
+                "Antenna" => Slot::Antenna,
+                "Goal Explosion" => Slot::GoalExplosion,
+                "Trail" => Slot::Trail,
+                "Paint Finish" => Slot::PaintFinish,
+                _ => return None,
+            };
+            let package = parts[4];
+            let asset = package
+                .strip_suffix(".upk")
+                .or_else(|| package.strip_suffix(".UPK"))
+                .unwrap_or(package)
+                .trim_end_matches("_SF")
+                .trim_end_matches("_sf");
+            if asset.is_empty() || parts[2].is_empty() {
+                return None;
+            }
+            Some(Product {
+                id,
+                slot,
+                asset: asset.to_string(),
+                label_fr: parts[2].to_string(),
+                label_en: Some(parts[2].to_string()),
+            })
+        })
+        .collect()
+}
+
+"""
+if anchor not in source:
+    raise RuntimeError("Reference source insertion point changed")
+source_path.write_text(source.replace(anchor, reference_code + anchor), encoding="utf-8")
+
+mod_path = root / "src-tauri" / "src" / "catalog" / "mod.rs"
+mod = mod_path.read_text(encoding="utf-8")
+old = """    let mut snap = build_snapshot(&products, &index, build);"""
+new = """    let mut reference = source::from_reference();
+    let known: std::collections::HashSet<String> = reference
+        .iter()
+        .map(|p| p.asset.to_ascii_lowercase())
+        .collect();
+    reference.extend(products.into_iter().filter(|p| !known.contains(&p.asset.to_ascii_lowercase())));
+    let mut snap = build_snapshot(&reference, &index, build);"""
+if old not in mod:
+    raise RuntimeError("Reference catalog insertion point changed")
+mod_path.write_text(mod.replace(old, new, 1), encoding="utf-8")
+
+constants_path = root / "src" / "features" / "items" / "constants.ts"
+constants = constants_path.read_text(encoding="utf-8")
+old = """  const record = lookupName(item.asset);"""
+new = """  const record = "sharedPackage" in item && item.sharedPackage ? undefined : lookupName(item.asset);"""
+if old not in constants:
+    raise RuntimeError("Name resolution insertion point changed")
+constants = constants.replace(old, new, 1)
+constants = constants.replace('Pick<CatalogItem, "asset" | "labelFr" | "labelEn">', 'Pick<CatalogItem, "asset" | "labelFr" | "labelEn" | "sharedPackage">')
+constants_path.write_text(constants, encoding="utf-8")
+
+items_path = root / "src" / "features" / "items" / "ItemsPage.tsx"
+items = items_path.read_text(encoding="utf-8")
+old = """      if (i.slot !== slot) return false;"""
+new = """      if (i.slot !== slot) return false;"""
+if old not in items:
+    raise RuntimeError("Item filtering insertion point changed")
+# Search continues to use both localized labels and original product names.
+print("Reference products loaded from local catalog")
