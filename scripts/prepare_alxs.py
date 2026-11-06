@@ -472,3 +472,44 @@ if old not in recolor:
     raise RuntimeError("Recolor parameter dispatch changed")
 recolor = recolor.replace(old, new, 1)
 recolor_path.write_text(recolor, encoding="utf-8")
+
+
+engine_path = root / "src-tauri" / "src" / "swap" / "engine.rs"
+engine = engine_path.read_text(encoding="utf-8")
+old = """    if let Some(target) = req.custom_color() {
+        let mut textures_changed = false;
+        if req.color_mode == ColorMode::Exact {"""
+new = """    if let Some(target) = req.custom_color() {
+        let mode = if target.value == 0.0 {
+            ColorMode::Exact
+        } else {
+            req.color_mode
+        };
+        let mut textures_changed = false;
+        if mode == ColorMode::Exact {"""
+if old not in engine:
+    raise RuntimeError("Custom colour engine changed")
+engine = engine.replace(old, new, 1)
+old = """        out = recolor(out, &keys, target, req.color_mode, textures_changed)?;"""
+new = """        out = recolor(out, &keys, target, mode, textures_changed)?;"""
+if old not in engine:
+    raise RuntimeError("Custom colour application changed")
+engine_path.write_text(engine.replace(old, new, 1), encoding="utf-8")
+
+recolor_path = root / "src-tauri" / "src" / "upk" / "recolor.rs"
+recolor = recolor_path.read_text(encoding="utf-8")
+old = """    #[test]
+    fn linear_target_matches_srgb_decoding() {"""
+new = """    #[test]
+    fn black_exact_covers_grey_and_coloured_materials() {
+        let black = Target::from_hex("#000000").unwrap().linear();
+        for rgb in [[0.8, 0.8, 0.8], [0.3, 0.7, 0.9], [1.5, 0.8, 0.2]] {
+            assert!(close(colorize_exact(rgb, black, true), [0.0; 3]));
+        }
+    }
+
+    #[test]
+    fn linear_target_matches_srgb_decoding() {"""
+if old not in recolor:
+    raise RuntimeError("Recolor tests changed")
+recolor_path.write_text(recolor.replace(old, new, 1), encoding="utf-8")
