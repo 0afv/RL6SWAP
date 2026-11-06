@@ -278,3 +278,57 @@ if old not in colors:
     raise RuntimeError("Paint layout changed")
 colors = colors.replace(old, new)
 colors_path.write_text(colors, encoding="utf-8")
+
+import urllib.request
+
+names = {}
+for lang in ("FRA", "INT"):
+    url = "https://api.velocityrl.tech/v2/rl/products?all=true&l=" + lang
+    try:
+        with urllib.request.urlopen(url, timeout=35) as response:
+            payload = json.load(response)
+        products = payload.get("products", [])
+        if len(products) < 1000:
+            raise RuntimeError("Incomplete item catalog")
+        for item in products:
+            asset = str(item.get("internal_name", "")).lower()
+            name = item.get("name")
+            if asset and isinstance(name, str) and name.strip():
+                names.setdefault(asset, {})["fr" if lang == "FRA" else "en"] = name.strip()
+    except Exception as error:
+        print(f"Catalog {lang}: {error}", file=sys.stderr)
+
+names_path = root / "src" / "features" / "items" / "names.json"
+names_path.write_text(json.dumps(names, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+constants_path = root / "src" / "features" / "items" / "constants.ts"
+constants = constants_path.read_text(encoding="utf-8")
+constants = 'import names from "./names.json";\n' + constants
+old = """export function itemLabel(item: Pick<CatalogItem, "labelFr" | "labelEn">): string {
+  return i18n.language === "fr" ? item.labelFr : item.labelEn;
+}"""
+new = """export function itemNames(item: Pick<CatalogItem, "asset" | "labelFr" | "labelEn">) {
+  const record = (names as Record<string, { fr?: string; en?: string }>)[item.asset.toLowerCase()];
+  return {
+    fr: record?.fr ?? record?.en ?? item.labelFr,
+    en: record?.en ?? record?.fr ?? item.labelEn,
+  };
+}
+
+export function itemLabel(item: Pick<CatalogItem, "asset" | "labelFr" | "labelEn">): string {
+  const labels = itemNames(item);
+  return i18n.language.startsWith("fr") ? labels.fr : labels.en;
+}"""
+if old not in constants:
+    raise RuntimeError("Item labels changed")
+constants_path.write_text(constants.replace(old, new), encoding="utf-8")
+
+items = items_path.read_text(encoding="utf-8")
+items = items.replace('import { itemLabel, searchKey } from "./constants";', 'import { itemLabel, itemNames, searchKey } from "./constants";')
+old = """      const aliases = i.slot === "body" && /grain/i.test(i.asset) ? "Fennec" : "";
+      return searchKey(`${i.labelFr} ${i.labelEn} ${i.asset} ${i.package} ${aliases}`).includes(q);"""
+new = """      const labels = itemNames(i);
+      return searchKey(`${labels.fr} ${labels.en} ${i.labelFr} ${i.labelEn} ${i.asset} ${i.package}`).includes(q);"""
+if old not in items:
+    raise RuntimeError("Search mapping changed")
+items_path.write_text(items.replace(old, new), encoding="utf-8")
