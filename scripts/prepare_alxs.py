@@ -440,3 +440,35 @@ if old not in items:
     raise RuntimeError("Item filtering insertion point changed")
 # Search continues to use both localized labels and original product names.
 print("Reference products loaded from local catalog")
+
+
+recolor_path = root / "src-tauri" / "src" / "upk" / "recolor.rs"
+recolor = recolor_path.read_text(encoding="utf-8")
+old = """        let is_material = class == "MaterialInstanceConstant";
+        if !is_colour_module && !is_material {
+            continue;
+        }"""
+new = """        let is_material = class == "MaterialInstanceConstant";
+        let is_parameter = class == "MaterialExpressionVectorParameter";
+        if !is_colour_module && !is_material && !is_parameter {
+            continue;
+        }"""
+if old not in recolor:
+    raise RuntimeError("Recolor export filter changed")
+recolor = recolor.replace(old, new, 1)
+old = """        let changed = if is_material {
+            r.material(&fields, pkg)
+        } else {
+            let mut changed = false;"""
+new = """        let changed = if is_material {
+            r.material(&fields, pkg)
+        } else if is_parameter {
+            props::find(&fields, "DefaultValue")
+                .filter(|p| p.size == 16)
+                .is_some_and(|p| r.triple(p.value_pos, true))
+        } else {
+            let mut changed = false;"""
+if old not in recolor:
+    raise RuntimeError("Recolor parameter dispatch changed")
+recolor = recolor.replace(old, new, 1)
+recolor_path.write_text(recolor, encoding="utf-8")
