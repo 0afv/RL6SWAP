@@ -170,3 +170,111 @@ new = """    let index = resolver::PackageIndex::scan(&install.cooked_dir).map_e
 if old not in mod:
     raise RuntimeError("Catalog build changed")
 mod_path.write_text(mod.replace(old, new), encoding="utf-8")
+
+source_path = root / "src-tauri" / "src" / "catalog" / "source.rs"
+source = source_path.read_text(encoding="utf-8")
+old = """            label_fr: fr.into(),"""
+if old in source:
+    raise RuntimeError("Unexpected catalog source")
+old = """            .unwrap_or_else(|| humanize(&g.asset));
+        out.push(Product {"""
+new = """            .unwrap_or_else(|| humanize(&g.asset));
+        let label_fr = friendly_name(&g.asset).unwrap_or(label_fr);
+        out.push(Product {"""
+if old not in source:
+    raise RuntimeError("Product mapping changed")
+source = source.replace(old, new)
+anchor = "/// `WHEEL_AlphaRim`"
+if anchor not in source:
+    raise RuntimeError("Catalog source anchor changed")
+mapping = """fn friendly_name(asset: &str) -> Option<String> {
+    let lower = asset.to_ascii_lowercase();
+    let name = match lower.as_str() {
+        "body_grain" | "body_grain_sf" => "Fennec",
+        "body_octane" => "Octane",
+        "body_dominus" => "Dominus",
+        "body_breakout" => "Breakout",
+        "body_merc" => "Merc",
+        "body_gizmo" => "Gizmo",
+        "body_hotshot" => "Hotshot",
+        "body_paladin" => "Paladin",
+        "body_road_hog" | "body_roadhog" => "Road Hog",
+        "body_venom" => "Venom",
+        "body_xdevil" | "body_x_devil" => "X-Devil",
+        _ => return None,
+    };
+    Some(name.to_string())
+}
+
+"""
+source = source.replace(anchor, mapping + anchor)
+source_path.write_text(source, encoding="utf-8")
+
+mod = mod_path.read_text(encoding="utf-8")
+old = """                        label_fr: source::humanize(asset),
+                        label_en: Some(source::humanize(asset)),"""
+new = """                        label_fr: source::friendly_name(asset).unwrap_or_else(|| source::humanize(asset)),
+                        label_en: Some(source::humanize(asset)),"""
+if old not in mod:
+    raise RuntimeError("Fallback naming changed")
+mod = mod.replace(old, new)
+mod_path.write_text(mod, encoding="utf-8")
+source = source_path.read_text(encoding="utf-8").replace("fn friendly_name(asset: &str)", "pub fn friendly_name(asset: &str)")
+source_path.write_text(source, encoding="utf-8")
+
+items_path = root / "src" / "features" / "items" / "ItemsPage.tsx"
+items = items_path.read_text(encoding="utf-8")
+old = """      return searchKey(`${i.labelFr} ${i.labelEn} ${i.asset} ${i.package}`).includes(q);"""
+new = """      const aliases = i.slot === "body" && /grain/i.test(i.asset) ? "Fennec" : "";
+      return searchKey(`${i.labelFr} ${i.labelEn} ${i.asset} ${i.package} ${aliases}`).includes(q);"""
+if old not in items:
+    raise RuntimeError("Search changed")
+items_path.write_text(items.replace(old, new), encoding="utf-8")
+
+colors_path = root / "src" / "features" / "items" / "components" / "ItemColorOptions.tsx"
+colors = colors_path.read_text(encoding="utf-8")
+anchor = "export function colorMode("
+names = """const PAINT_NAMES: Record<number, string> = {
+  1: "Rouge carmin",
+  2: "Vert lime",
+  3: "Noir",
+  4: "Bleu ciel",
+  5: "Bleu cobalt",
+  6: "Terre de Sienne",
+  7: "Vert forêt",
+  8: "Violet",
+  9: "Rose",
+  10: "Orange",
+  11: "Gris",
+  12: "Blanc titane",
+  13: "Jaune safran",
+};
+
+"""
+if anchor not in colors:
+    raise RuntimeError("Paint anchor changed")
+colors = colors.replace(anchor, names + anchor)
+old = """      {mode === "paint" ? (
+        <div className="flex flex-wrap gap-1.5">"""
+new = """      {paints.length > 0 ? (
+        <div className="flex flex-col gap-2">
+          <span className="text-xs text-fg-subtle">Peintures Rocket League</span>
+          <div className="flex flex-wrap gap-1.5">"""
+if old not in colors:
+    raise RuntimeError("Paint UI changed")
+colors = colors.replace(old, new)
+colors = colors.replace('aria-pressed={paint === p.id}', 'aria-pressed={mode === "paint" && paint === p.id}')
+colors = colors.replace('{p.label}\n            </button>', '{PAINT_NAMES[p.id] ?? p.label}\n            </button>')
+old = """          ))}
+        </div>
+      ) : null}
+      {mode === "custom" && color ? ("""
+new = """          ))}
+          </div>
+        </div>
+      ) : null}
+      {mode === "custom" && color ? ("""
+if old not in colors:
+    raise RuntimeError("Paint layout changed")
+colors = colors.replace(old, new)
+colors_path.write_text(colors, encoding="utf-8")
