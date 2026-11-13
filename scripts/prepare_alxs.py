@@ -566,3 +566,71 @@ new = """        let mode = if req.slot == crate::catalog::Slot::Decal {
 if old not in engine:
     raise RuntimeError("Recolor call changed")
 engine_path.write_text(engine.replace(old, new, 1), encoding="utf-8")
+
+
+items_path = root / "src" / "features" / "items" / "ItemsPage.tsx"
+items = items_path.read_text(encoding="utf-8")
+old = """  const [bodyFilter, setBodyFilter] = useState<BodyFilter>("auto");"""
+new = """  const [bodyFilter, setBodyFilter] = useState<BodyFilter>("auto");
+  const [collection, setCollection] = useState<Array<{ id: number; paint: number; color: string | null }>>(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("nerox6swap.collection") ?? "[]");
+      return Array.isArray(saved) ? saved.filter((entry) => Number.isInteger(entry.id)) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [showCollection, setShowCollection] = useState(false);
+  const addToCollection = () => {
+    if (!wanted) return;
+    const next = [...collection.filter((entry) => entry.id !== wanted.id), { id: wanted.id, paint, color }];
+    setCollection(next);
+    localStorage.setItem("nerox6swap.collection", JSON.stringify(next));
+  };
+  const removeFromCollection = (id: number) => {
+    const next = collection.filter((entry) => entry.id !== id);
+    setCollection(next);
+    localStorage.setItem("nerox6swap.collection", JSON.stringify(next));
+  };"""
+if old not in items:
+    raise RuntimeError("Collection state anchor changed")
+items = items.replace(old,new,1)
+old = """            <div className="flex flex-wrap items-center gap-2">
+              <Segmented"""
+new = """            <div className="flex flex-wrap items-center gap-2">
+              <Button variant="secondary" onClick={() => setShowCollection(!showCollection)}>
+                {showCollection ? "Catalogue" : "Collection locale"} ({collection.length})
+              </Button>
+              {wanted ? (
+                <Button variant="secondary" onClick={addToCollection}>
+                  Ajouter à la collection
+                </Button>
+              ) : null}
+            </div>
+            {showCollection ? (
+              <div className="flex flex-wrap gap-2 rounded-lg border border-line p-3">
+                {collection.length === 0 ? <span className="text-xs text-fg-muted">Collection vide</span> : null}
+                {collection.map((entry) => {
+                  const item = byId.get(entry.id);
+                  if (!item) return null;
+                  return (
+                    <div key={entry.id} className="flex items-center gap-2 rounded-md border border-line px-3 py-2 text-xs">
+                      <button type="button" onClick={() => {
+                        setSlot(item.slot);
+                        setWantedId(item.id);
+                        setPaint(entry.paint);
+                        setColor(entry.color);
+                        setStep("wanted");
+                        setShowCollection(false);
+                      }}>{itemLabel(item)}</button>
+                      <button type="button" aria-label="Retirer" onClick={() => removeFromCollection(entry.id)}><X className="size-3" /></button>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : null}
+            <div className="flex flex-wrap items-center gap-2">
+              <Segmented"""
+if old not in items:
+    raise RuntimeError("Collection UI anchor changed")
+items_path.write_text(items.replace(old,new,1),encoding="utf-8")
