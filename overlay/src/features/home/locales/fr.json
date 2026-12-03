@@ -1,0 +1,52 @@
+{
+  "eyebrow": "Personnalisation de Rocket League",
+  "subtitle": "Échangez des cosmétiques, peignez-les et gardez vos configurations. Tout se passe dans vos fichiers de jeu locaux, et chaque modification est réversible.",
+  "playOnline": "Jouer en ligne",
+  "playOffline": "Jouer hors ligne (mods)",
+  "setup": {
+    "gameTitle": "Rocket League introuvable",
+    "gameBody": "Indiquez le dossier du jeu pour que l'application lise vos cosmétiques.",
+    "keysTitle": "Clés de packages manquantes",
+    "keysBody": "Ajoutez keys.txt pour activer les échanges d'objets et les decals personnalisés.",
+    "cta": "Ouvrir les paramètres"
+  },
+  "current": {
+    "title": "Configuration actuelle",
+    "items": "Objets",
+    "palette": "Palette",
+    "decal": "Decal personnalisé",
+    "map": "Map",
+    "stock": "D'origine",
+    "stockPalette": "Palette d'origine",
+    "none": "Aucun",
+    "stockMaps": "Maps d'origine"
+  },
+  "quick": {
+    "catalog": "Catalogue",
+    "catalogCount": "{{count}} objets",
+    "collection": "Collection",
+    "collectionCount_one": "{{count}} objet enregistré",
+    "collectionCount_other": "{{count}} objets enregistrés",
+    "customize": "Personnalisation",
+    "customizeHint": "Configuration et configurations enregistrées"
+  },
+  "connection": {
+    "title": "Rocket League",
+    "checking": "Vérification…",
+    "notFound": "Jeu introuvable",
+    "running": "Jeu lancé",
+    "closed": "Jeu fermé",
+    "keysOk": "{{count}} clés de packages chargées",
+    "keysMissing": "Aucune clé de package"
+  },
+  "recent": {
+    "title": "Dernières modifications",
+    "empty": "Aucune modification pour l'instant.",
+    "kind": {
+      "applied": "Appliqué",
+      "restored": "Restauré",
+      "reapplied": "Réappliqué",
+      "dropped": "Abandonné"
+    }
+  }
+}

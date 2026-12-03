@@ -1,0 +1,45 @@
+{
+  "eyebrow": "Garage",
+  "title": "Collection",
+  "subtitle": "Votre liste locale d'objets cosmétiques.",
+  "notice": "Cette collection est enregistrée uniquement sur cet ordinateur. Elle ne modifie pas votre inventaire Epic Games.",
+  "search": "Rechercher dans la collection…",
+  "count_one": "{{count}} objet",
+  "count_other": "{{count}} objets",
+  "missing_one": "{{count}} objet absent du catalogue actuel",
+  "missing_other": "{{count}} objets absents du catalogue actuel",
+  "clear": "Vider la collection",
+  "clearConfirm": "Confirmer",
+  "cancel": "Annuler",
+  "remove": "Retirer",
+  "useInSwaps": "Utiliser dans les échanges",
+  "slots": {
+    "body": "Carrosseries",
+    "decal": "Decals",
+    "wheels": "Roues",
+    "boost": "Boosts",
+    "topper": "Chapeaux",
+    "antenna": "Antennes",
+    "goalExplosion": "Explosions de but",
+    "trail": "Traînées",
+    "paintFinish": "Finitions de peinture"
+  },
+  "rarity": {
+    "Common": "Commun",
+    "Uncommon": "Peu commun",
+    "Rare": "Rare",
+    "VeryRare": "Très rare",
+    "Import": "Import",
+    "Exotic": "Exotique",
+    "BlackMarket": "Marché noir",
+    "Limited": "Limité",
+    "Premium": "Premium",
+    "Legacy": "Héritage",
+    "Unknown": "Non précisée"
+  },
+  "empty": {
+    "title": "Votre collection est vide",
+    "description": "Ajoutez des objets depuis le catalogue pour constituer votre collection locale.",
+    "cta": "Ouvrir le catalogue"
+  }
+}

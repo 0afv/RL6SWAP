@@ -1,0 +1,25 @@
+{
+  "app": {
+    "name": "Nerox6Swap"
+  },
+  "nav": {
+    "sections": {
+      "overview": "Overview",
+      "garage": "Garage",
+      "custom": "Customize",
+      "game": "Game",
+      "system": "System"
+    },
+    "home": "Home",
+    "catalog": "Catalog",
+    "customize": "Customization",
+    "items": "Swaps",
+    "collection": "Collection",
+    "presets": "Configurations",
+    "palette": "Team colors",
+    "decals": "Custom decals",
+    "ball": "Ball",
+    "market": "Marketplace",
+    "settings": "Settings"
+  }
+}
