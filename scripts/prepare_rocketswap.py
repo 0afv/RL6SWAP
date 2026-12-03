@@ -7,6 +7,7 @@ producing a half-applied interface.
 """
 from pathlib import Path
 import re
+import shutil
 import sys
 
 root = Path(sys.argv[1])
@@ -127,6 +128,16 @@ patch(dash, """    const ImRect titleRow = TakeTop(area, type::LineHeight(type::
     SkipTop(area, m.sm);
     const ImRect titleRow = TakeTop(area, type::LineHeight(type::Role::PageTitle));""")
 patch(dash, '"RocketSwap — Made by nata & Storm"', '"Nerox6Swap — built on RocketSwap by nata & Storm"')
+
+# ── Logo and application icon ─────────────────────────────────────────────
+project = Path(__file__).resolve().parent.parent
+for name in ("app.ico", "logo.png"):
+    shutil.copy2(project / "overlay" / "assets" / "images" / name, root / "assets" / "images" / name)
+
+# ── First-launch Rocket League folder prompt can be skipped ──────────────
+settings = "src/ui/pages/SettingsPage.cpp"
+patch(settings, "options.showCloseButton=!required;options.closeOnEscape=!required;", "options.showCloseButton=true;options.closeOnEscape=true;(void)required;")
+patch(settings, "if(!required){ButtonOptions later;", "{ButtonOptions later;")
 
 # ── Window title and visible product name ─────────────────────────────────
 patch("src/app/Application.cpp", 'config.title = L"RocketSwap";', 'config.title = L"Nerox6Swap";')
