@@ -77,12 +77,13 @@ patch("src/ui/theme/Theme.h", """    float hover = 14.0f;
 patch("src/app/AppState.h", 'std::string accentId = "lavender";', 'std::string accentId = "brass";')
 patch("src/app/AppState.h", "int animatedBackground = 3;", "int animatedBackground = 0;")
 
-# ── Typography: system faces only (Segoe UI text, Bahnschrift display) ────
+# ── Typography: IBM Plex Sans (OFL), bundled in assets/fonts ──────────────
 typo = "src/ui/theme/Typography.cpp"
-patch(typo, 'faces.regular = face("Inter-Regular.ttf", "segoeui.ttf");', 'faces.regular = face("Nerox-Regular.ttf", "segoeui.ttf");')
-patch(typo, 'faces.medium = face("Inter-Medium.ttf", "segoeui.ttf");', 'faces.medium = face("Nerox-Medium.ttf", "segoeui.ttf");')
-patch(typo, 'faces.semibold = face("Inter-SemiBold.ttf", "seguisb.ttf");', 'faces.semibold = face("Nerox-SemiBold.ttf", "seguisb.ttf");')
-patch(typo, 'faces.display = face("InterDisplay-SemiBold.ttf", "seguisb.ttf");', 'faces.display = face("Nerox-Display.ttf", "bahnschrift.ttf");')
+patch(typo, 'faces.regular = face("Inter-Regular.ttf", "segoeui.ttf");', 'faces.regular = face("IBMPlexSans-Regular.ttf", "segoeui.ttf");')
+patch(typo, 'faces.medium = face("Inter-Medium.ttf", "segoeui.ttf");', 'faces.medium = face("IBMPlexSans-Medium.ttf", "segoeui.ttf");')
+patch(typo, 'faces.semibold = face("Inter-SemiBold.ttf", "seguisb.ttf");', 'faces.semibold = face("IBMPlexSans-SemiBold.ttf", "seguisb.ttf");')
+patch(typo, 'faces.display = face("InterDisplay-SemiBold.ttf", "seguisb.ttf");', 'faces.display = face("IBMPlexSans-SemiBold.ttf", "seguisb.ttf");')
+patch("src/app/Application.cpp", '"fonts" / "Inter-Regular.ttf"', '"fonts" / "IBMPlexSans-Regular.ttf"')
 patch(typo, "    // Inter's stems are thin at UI sizes; a touch of gain keeps small text\n    // legible on dark surfaces without looking bolded.\n", "    // Keeps small text legible on dark surfaces without looking bolded.\n")
 patch(typo, """    Define(Role::Display,       g_faces.display,    40.0f, -0.78f, 1.12f);
     Define(Role::PageTitle,     g_faces.display,    31.0f, -0.48f, 1.18f);
@@ -96,8 +97,8 @@ patch(typo, "Define(Role::Overline,      g_faces.semibold,    9.5f,  0.72f, 1.30
       "Define(Role::Overline,      g_faces.semibold,   10.0f,  1.10f, 1.30f, /*uppercase=*/true);")
 patch("src/ui/theme/Typography.h", "    ReadingBody,  // larger copy for informational pages\n", "    ReadingBody,  // larger copy for informational pages\n    Brand,        // product wordmark in the sidebar\n")
 patch("src/ui/theme/Typography.h", "// Loads Inter from <assets>/fonts, falling back", "// Loads the interface faces from <assets>/fonts, falling back")
-patch("src/ui/theme/Typography.h", "// Display — Inter Display, optically sized for large settings.", "// Display — Bahnschrift, for large settings.")
-patch("src/ui/theme/Typography.h", "// Interface — Inter Text.", "// Interface — Segoe UI.")
+patch("src/ui/theme/Typography.h", "// Display — Inter Display, optically sized for large settings.", "// Display — IBM Plex Sans SemiBold, for large settings.")
+patch("src/ui/theme/Typography.h", "// Interface — Inter Text.", "// Interface — IBM Plex Sans.")
 
 # ── Sidebar ───────────────────────────────────────────────────────────────
 side = "src/ui/navigation/Sidebar.cpp"
@@ -127,10 +128,15 @@ patch(dash, """    const ImRect titleRow = TakeTop(area, type::LineHeight(type::
                  c.textTertiary, "Rocket League customization", draw::Align::Left);
     SkipTop(area, m.sm);
     const ImRect titleRow = TakeTop(area, type::LineHeight(type::Role::PageTitle));""")
-patch(dash, '"RocketSwap — Made by nata & Storm"', '"Nerox6Swap — built on RocketSwap by nata & Storm"')
+patch(dash, '"RocketSwap — Made by nata & Storm"', '"Nerox6Swap by 0akfv"')
 
 # ── Logo and application icon ─────────────────────────────────────────────
 project = Path(__file__).resolve().parent.parent
+fonts_dir = root / "assets" / "fonts"
+for old in fonts_dir.glob("Inter*"):
+    old.unlink()
+for font in (project / "overlay" / "assets" / "fonts").iterdir():
+    shutil.copy2(font, fonts_dir / font.name)
 for name in ("app.ico", "logo.png"):
     shutil.copy2(project / "overlay" / "assets" / "images" / name, root / "assets" / "images" / name)
 
@@ -149,4 +155,48 @@ for path in targets:
     renamed = visible_name.sub("Nerox6Swap", text)
     if renamed != text:
         path.write_text(renamed, encoding="utf-8")
+# ── Credits, donations, RLBot layout ──────────────────────────────────────
+patch("src/ui/navigation/Sidebar.cpp", '"Made by nata & Storm"', '"by 0akfv"')
+
+PAYPAL = "https://paypal.me/6kwizzy"
+for rel in ("src/ui/pages/DonationsPage.cpp", "src/ui/components/DonationReminderModal.cpp"):
+    path = root / rel
+    text = path.read_text(encoding="utf-8")
+    text = text.replace('L"https://rocketswap.dev/donate"', 'L"' + PAYPAL + '"')
+    text = text.replace("Visit rocketswap.dev/donate in your browser.", "Visit paypal.me/6kwizzy in your browser.")
+    text = text.replace("Opens rocketswap.dev/donate", "Opens paypal.me/6kwizzy")
+    text = text.replace("Donate on our website", "Donate with PayPal")
+    text = text.replace("Rocket Swap", "Nerox6Swap")
+    path.write_text(text, encoding="utf-8")
+
+rlbot = "src/ui/pages/RLBotPage.cpp"
+# Toolbar: when the action buttons cannot sit beside the status badges, they get their own row.
+patch(rlbot, "    const float barH = m.lg * 2 + smBtnH +\n", """    float toolbarW = 0.0f;
+    {
+        ButtonOptions tb;
+        tb.size = ButtonSize::Small;
+        const std::string customLbl = customPaths_.empty() ? std::string("Add Custom Bot")
+                                                           : "Custom Bots (" + std::to_string(customPaths_.size()) + ")";
+        toolbarW += ButtonWidth("Refresh", tb) + ButtonWidth(customLbl.c_str(), tb) + 3.0f * m.xs + 3.0f * 22.0f * scale;
+        toolbarW += ButtonWidth(bots_.empty() ? "Download BotPack" : "Update BotPack", tb);
+        if (!serverInstalled_) toolbarW += ButtonWidth("Install RLBot Engine", tb) + m.xs + 22.0f * scale;
+    }
+    const bool wrapToolbar = toolbarW + 380.0f * scale > area.GetWidth() - m.lg * 2;
+    const float barH = m.lg * 2 + smBtnH + (wrapToolbar ? (m.sm + smBtnH) : 0.0f) +
+""")
+patch(rlbot, "    float rx = sbRow.Max.x;\n", """    ImRect toolRow = sbRow;
+    if (wrapToolbar) {
+        SkipTop(sb, m.sm);
+        toolRow = TakeTop(sb, smBtnH);
+    }
+    float rx = toolRow.Max.x;
+""")
+patch(rlbot, "ImRect r(rx - w, sbRow.Min.y, rx, sbRow.Max.y);", "ImRect r(rx - w, toolRow.Min.y, rx, toolRow.Max.y);")
+# Mutator checkboxes: proportional columns sized for the longer labels.
+patch(rlbot, "const float cw = cbRow.GetWidth() * 0.25f;", "const float cw = cbRow.GetWidth() * 0.25f;  // columns: 1.35 / 0.95 / 0.95 / rest")
+patch(rlbot, "cbRow.Min.x + cw * 1.25f, cbRow.Max.y),\n                          \"Apply", "cbRow.Min.x + cw * 1.35f, cbRow.Max.y),\n                          \"Apply")
+patch(rlbot, "ImRect(cbRow.Min.x + cw * 1.25f, cbRow.Min.y, cbRow.Min.x + cw * 2.15f, cbRow.Max.y)", "ImRect(cbRow.Min.x + cw * 1.35f, cbRow.Min.y, cbRow.Min.x + cw * 2.30f, cbRow.Max.y)")
+patch(rlbot, "ImRect(cbRow.Min.x + cw * 2.15f, cbRow.Min.y, cbRow.Min.x + cw * 3.10f, cbRow.Max.y)", "ImRect(cbRow.Min.x + cw * 2.30f, cbRow.Min.y, cbRow.Min.x + cw * 3.25f, cbRow.Max.y)")
+patch(rlbot, "ImRect(cbRow.Min.x + cw * 3.10f, cbRow.Min.y, cbRow.Max.x, cbRow.Max.y)", "ImRect(cbRow.Min.x + cw * 3.25f, cbRow.Min.y, cbRow.Max.x, cbRow.Max.y)")
+
 print("Nerox6Swap interface applied")
