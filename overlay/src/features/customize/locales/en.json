@@ -1,0 +1,36 @@
+{
+  "eyebrow": "Garage",
+  "title": "Customization",
+  "subtitle": "Your current setup, slot by slot, and the configurations you saved.",
+  "slots": {
+    "body": "Bodies",
+    "decal": "Decals",
+    "wheels": "Wheels",
+    "boost": "Boosts",
+    "topper": "Toppers",
+    "antenna": "Antennas",
+    "goalExplosion": "Goal explosions",
+    "trail": "Trails",
+    "paintFinish": "Paint finishes"
+  },
+  "loadout": {
+    "title": "Current setup",
+    "description": "What the game shows right now.",
+    "stock": "Stock",
+    "noPaint": "No custom paint",
+    "officialPaint": "Official paint",
+    "edit": "Edit",
+    "choose": "Choose an item",
+    "hint": "Choosing or editing a slot opens the swaps page on that slot, where you pick the paint and color."
+  },
+  "configs": {
+    "title": "Saved configurations",
+    "description": "Save your swaps, palette, decal and map together, and bring them back in one click.",
+    "namePlaceholder": "Configuration name",
+    "save": "Save current setup",
+    "empty": "No saved configuration yet.",
+    "swaps_one": "{{count}} swap",
+    "swaps_other": "{{count}} swaps",
+    "apply": "Apply"
+  }
+}

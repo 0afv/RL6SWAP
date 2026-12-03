@@ -23,6 +23,7 @@ jobs:
         shell: pwsh
         run: |
           git clone https://github.com/ALXS-GitHub/ALXS-RL-Mod.git upstream
+          git -C upstream checkout f3ffdcb774e6df3f0b2c74a56cb9f56db535c880
           git -C upstream rev-parse HEAD
       - name: Theme
         run: python scripts/prepare_alxs.py upstream

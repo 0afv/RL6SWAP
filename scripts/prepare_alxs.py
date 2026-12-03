@@ -20,13 +20,6 @@ index = index.replace("<title>ALXS-RL-Mod</title>", "<title>Nerox6Swap</title>")
 index = index.replace("</head>", '    <link rel="stylesheet" href="/nerox.css" />\n  </head>')
 index_path.write_text(index, encoding="utf-8")
 
-sidebar_path = root / "src" / "components" / "shell" / "Sidebar.tsx"
-sidebar = sidebar_path.read_text(encoding="utf-8")
-sidebar = sidebar.replace('bg-[rgb(10_11_15/0.55)] backdrop-blur-xl', 'bg-[#111319]')
-sidebar_path.write_text(sidebar, encoding="utf-8")
-
-shutil.copy2(project / "theme" / "alxs.css", root / "public" / "nerox.css")
-
 install_path = root / "src-tauri" / "src" / "game" / "install.rs"
 install = install_path.read_text(encoding="utf-8")
 old = """    if let Some(root) = cfg.rl_install_override {
@@ -62,19 +55,6 @@ if old not in install:
     raise RuntimeError("Install detection section changed")
 install = install.replace(old, new)
 install_path.write_text(install, encoding="utf-8")
-
-for language in ("fr", "en"):
-    locale_path = root / "src" / "lib" / "i18n" / "locales" / language / "common.json"
-    locale = json.loads(locale_path.read_text(encoding="utf-8"))
-    locale["app"]["name"] = "Nerox6Swap"
-    locale_path.write_text(json.dumps(locale, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-
-title_path = root / "src" / "components" / "shell" / "TitleBar.tsx"
-title = title_path.read_text(encoding="utf-8")
-title = title.replace('import appLogo from "@/assets/alxs-rl-mod-logo-source.png";', 'const appLogo = "/nerox-icon.svg";')
-title_path.write_text(title, encoding="utf-8")
-
-shutil.copy2(project / "theme" / "nerox-icon.svg", root / "public" / "nerox-icon.svg")
 
 catalog_path = root / "src-tauri" / "src" / "catalog" / "game_db.rs"
 catalog = catalog_path.read_text(encoding="utf-8")
@@ -568,69 +548,95 @@ if old not in engine:
 engine_path.write_text(engine.replace(old, new, 1), encoding="utf-8")
 
 
-items_path = root / "src" / "features" / "items" / "ItemsPage.tsx"
-items = items_path.read_text(encoding="utf-8")
-old = """  const [bodyFilter, setBodyFilter] = useState<BodyFilter>("auto");"""
-new = """  const [bodyFilter, setBodyFilter] = useState<BodyFilter>("auto");
-  const [collection, setCollection] = useState<Array<{ id: number; paint: number; color: string | null }>>(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem("nerox6swap.collection") ?? "[]");
-      return Array.isArray(saved) ? saved.filter((entry) => Number.isInteger(entry.id)) : [];
-    } catch {
-      return [];
-    }
-  });
-  const [showCollection, setShowCollection] = useState(false);
-  const addToCollection = () => {
-    if (!wanted) return;
-    const next = [...collection.filter((entry) => entry.id !== wanted.id), { id: wanted.id, paint, color }];
-    setCollection(next);
-    localStorage.setItem("nerox6swap.collection", JSON.stringify(next));
-  };
-  const removeFromCollection = (id: number) => {
-    const next = collection.filter((entry) => entry.id !== id);
-    setCollection(next);
-    localStorage.setItem("nerox6swap.collection", JSON.stringify(next));
-  };"""
-if old not in items:
-    raise RuntimeError("Collection state anchor changed")
-items = items.replace(old,new,1)
-old = """            <div className="flex flex-wrap items-center gap-2">
-              <Segmented"""
-new = """            <div className="flex flex-wrap items-center gap-2">
-              <Button variant="secondary" onClick={() => setShowCollection(!showCollection)}>
-                {showCollection ? "Catalogue" : "Collection locale"} ({collection.length})
-              </Button>
-              {wanted ? (
-                <Button variant="secondary" onClick={addToCollection}>
-                  Ajouter à la collection
-                </Button>
-              ) : null}
-            </div>
-            {showCollection ? (
-              <div className="flex flex-wrap gap-2 rounded-lg border border-line p-3">
-                {collection.length === 0 ? <span className="text-xs text-fg-muted">Collection vide</span> : null}
-                {collection.map((entry) => {
-                  const item = byId.get(entry.id);
-                  if (!item) return null;
-                  return (
-                    <div key={entry.id} className="flex items-center gap-2 rounded-md border border-line px-3 py-2 text-xs">
-                      <button type="button" onClick={() => {
-                        setSlot(item.slot);
-                        setWantedId(item.id);
-                        setPaint(entry.paint);
-                        setColor(entry.color);
-                        setStep("wanted");
-                        setShowCollection(false);
-                      }}>{itemLabel(item)}</button>
-                      <button type="button" aria-label="Retirer" onClick={() => removeFromCollection(entry.id)}><X className="size-3" /></button>
-                    </div>
-                  );
-                })}
-              </div>
-            ) : null}
-            <div className="flex flex-wrap items-center gap-2">
-              <Segmented"""
-if old not in items:
-    raise RuntimeError("Collection UI anchor changed")
-items_path.write_text(items.replace(old,new,1),encoding="utf-8")
+# ── Interface ────────────────────────────────────────────────────────────────
+
+def deep_merge(base, extra):
+    for key, value in extra.items():
+        if isinstance(value, dict) and isinstance(base.get(key), dict):
+            deep_merge(base[key], value)
+        else:
+            base[key] = value
+    return base
+
+
+def replace_once(path, old, new):
+    text = path.read_text(encoding="utf-8")
+    if old not in text:
+        raise RuntimeError(f"{path.name}: expected section changed: {old[:60]!r}")
+    path.write_text(text.replace(old, new, 1), encoding="utf-8")
+
+
+shutil.copy2(project / "theme" / "nerox.css", root / "public" / "nerox.css")
+shutil.copy2(project / "theme" / "nerox-icon.svg", root / "public" / "nerox-icon.svg")
+
+overlay = project / "overlay" / "src"
+for source_file in sorted(overlay.rglob("*")):
+    if not source_file.is_file():
+        continue
+    relative = source_file.relative_to(overlay)
+    if relative.parts[0] == "locales":
+        target = root / "src" / "lib" / "i18n" / "locales" / relative.parts[1] / relative.parts[2]
+        merged = deep_merge(json.loads(target.read_text(encoding="utf-8")), json.loads(source_file.read_text(encoding="utf-8")))
+        target.write_text(json.dumps(merged, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        continue
+    target = root / "src" / relative
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(source_file, target)
+
+rarity = {}
+for line in (project / "catalog" / "items.tsv").read_text(encoding="utf-8").splitlines():
+    parts = line.split("\t")
+    if len(parts) == 7 and parts[0].isdigit():
+        rarity[parts[0]] = parts[3]
+(root / "src" / "features" / "catalog" / "rarity.json").write_text(json.dumps(rarity, separators=(",", ":")), encoding="utf-8")
+
+globals_path = root / "src" / "styles" / "globals.css"
+replace_once(globals_path, '@import "@fontsource-variable/inter";\n', "")
+replace_once(globals_path, "  --accent: #7c6cff;\n  --accent-2: #2f7bff;", "  --accent: #c9a45c;\n  --accent-2: #2f7bff;")
+replace_once(root / "src" / "stores" / "fx.ts", '["#7c6cff", "#2f7bff", "#ff7a1a"]', '["#c9a45c", "#2f7bff", "#ff7a1a"]')
+replace_once(
+    root / "src" / "components" / "ui" / "button.tsx",
+    '"bg-[var(--color-accent)] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.14)]',
+    '"bg-[var(--color-accent)] text-[#17130b]',
+)
+
+replace_once(
+    root / "src" / "app" / "router.tsx",
+    '  page("/items", () => import("@/features/items/ItemsPage"), "ItemsPage"),',
+    '  page("/items", () => import("@/features/items/ItemsPage"), "ItemsPage"),\n'
+    '  page("/catalog", () => import("@/features/catalog/CatalogPage"), "CatalogPage"),\n'
+    '  page("/collection", () => import("@/features/collection/CollectionPage"), "CollectionPage"),\n'
+    '  page("/customize", () => import("@/features/customize/CustomizePage"), "CustomizePage"),',
+)
+
+ui_path = root / "src" / "stores" / "ui.ts"
+replace_once(ui_path, 'interface UiState {', 'export interface ItemsIntent {\n  slot: Slot;\n  wantedId?: number;\n  paint?: number;\n  color?: string | null;\n}\n\ninterface UiState {')
+replace_once(ui_path, 'import { persist } from "zustand/middleware";', 'import { persist } from "zustand/middleware";\nimport type { Slot } from "@/features/items/api";')
+replace_once(ui_path, '  /** Preset the Presets page', '  /** Slot (and optionally wanted item) the swaps page should open on, then clears it. */\n  itemsIntent: ItemsIntent | null;\n  /** Preset the Presets page')
+replace_once(ui_path, '  editPreset: (id: string | null) => void;', '  editPreset: (id: string | null) => void;\n  requestItems: (intent: ItemsIntent | null) => void;')
+replace_once(ui_path, '      presetToEdit: null,', '      presetToEdit: null,\n      itemsIntent: null,')
+replace_once(ui_path, '      editPreset: (presetToEdit) => set({ presetToEdit }),', '      editPreset: (presetToEdit) => set({ presetToEdit }),\n      requestItems: (itemsIntent) => set({ itemsIntent }),')
+
+replace_once(
+    root / "src" / "features" / "items" / "ItemsPage.tsx",
+    "  const lockedInSlot = useMemo(",
+    """  const itemsIntent = useUi((s) => s.itemsIntent);
+  const requestItems = useUi((s) => s.requestItems);
+  useEffect(() => {
+    if (!itemsIntent || !swaps.data) return;
+    requestItems(null);
+    if (itemsIntent.wantedId === undefined) return changeSlot(itemsIntent.slot);
+    setSlot(itemsIntent.slot);
+    setOwnedId(null);
+    setWantedId(itemsIntent.wantedId);
+    setPaint(itemsIntent.paint ?? 0);
+    setColor(itemsIntent.color ?? null);
+    setBodyFilter("auto");
+    setSearch("");
+    setStep("owned");
+    // biome-ignore lint/correctness/useExhaustiveDependencies: changeSlot only reads swaps
+  }, [itemsIntent, swaps.data, requestItems]);
+
+  const lockedInSlot = useMemo(""",
+)
+print("Interface applied")

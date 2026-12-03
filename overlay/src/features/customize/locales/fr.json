@@ -1,0 +1,36 @@
+{
+  "eyebrow": "Garage",
+  "title": "Personnalisation",
+  "subtitle": "Votre configuration actuelle, emplacement par emplacement, et vos configurations enregistrées.",
+  "slots": {
+    "body": "Carrosseries",
+    "decal": "Decals",
+    "wheels": "Roues",
+    "boost": "Boosts",
+    "topper": "Chapeaux",
+    "antenna": "Antennes",
+    "goalExplosion": "Explosions de but",
+    "trail": "Traînées",
+    "paintFinish": "Finitions de peinture"
+  },
+  "loadout": {
+    "title": "Configuration actuelle",
+    "description": "Ce que le jeu affiche en ce moment.",
+    "stock": "D'origine",
+    "noPaint": "Sans peinture personnalisée",
+    "officialPaint": "Peinture officielle",
+    "edit": "Modifier",
+    "choose": "Choisir un objet",
+    "hint": "Choisir ou modifier un emplacement ouvre la page d'échanges sur cet emplacement, où vous réglez la peinture et la couleur."
+  },
+  "configs": {
+    "title": "Configurations enregistrées",
+    "description": "Enregistrez ensemble vos échanges, votre palette, votre decal et votre map, et retrouvez-les en un clic.",
+    "namePlaceholder": "Nom de la configuration",
+    "save": "Enregistrer la configuration actuelle",
+    "empty": "Aucune configuration enregistrée.",
+    "swaps_one": "{{count}} échange",
+    "swaps_other": "{{count}} échanges",
+    "apply": "Appliquer"
+  }
+}

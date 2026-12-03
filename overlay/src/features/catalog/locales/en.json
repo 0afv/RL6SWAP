@@ -1,0 +1,61 @@
+{
+  "eyebrow": "Garage",
+  "title": "Catalog",
+  "subtitle": "Every cosmetic found in your game files, with its category, rarity and variants.",
+  "openCollection": "Collection ({{count}})",
+  "searchPlaceholder": "Search {{slot}}…",
+  "resultCount_one": "{{count}} item",
+  "resultCount_other": "{{count}} items",
+  "slots": {
+    "body": "Bodies",
+    "decal": "Decals",
+    "wheels": "Wheels",
+    "boost": "Boosts",
+    "topper": "Toppers",
+    "antenna": "Antennas",
+    "goalExplosion": "Goal explosions",
+    "trail": "Trails",
+    "paintFinish": "Paint finishes"
+  },
+  "rarity": {
+    "Common": "Common",
+    "Uncommon": "Uncommon",
+    "Rare": "Rare",
+    "VeryRare": "Very rare",
+    "Import": "Import",
+    "Exotic": "Exotic",
+    "BlackMarket": "Black Market",
+    "Limited": "Limited",
+    "Premium": "Premium",
+    "Legacy": "Legacy",
+    "Unknown": "Unspecified"
+  },
+  "filters": {
+    "allRarities": "All rarities"
+  },
+  "sort": {
+    "name": "Name A → Z",
+    "nameDesc": "Name Z → A",
+    "rarity": "Rarity ↑",
+    "rarityDesc": "Rarity ↓"
+  },
+  "empty": {
+    "title": "No item matches",
+    "description": "Try another search or filter."
+  },
+  "detail": {
+    "emptyTitle": "Select an item",
+    "emptyBody": "Its details and variants appear here.",
+    "category": "Category",
+    "rarity": "Rarity",
+    "package": "Package",
+    "shared": "Package",
+    "sharedHint": "Shared with other items",
+    "status": "Status",
+    "locked": "Needs a package key",
+    "variants": "{{count}} official paints",
+    "addToCollection": "Add to collection",
+    "removeFromCollection": "Remove from collection",
+    "useInSwaps": "Use in swaps"
+  }
+}
