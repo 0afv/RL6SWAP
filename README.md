@@ -1,38 +1,26 @@
 # Nerox6Swap
 
-Application Windows de personnalisation de Rocket League, construite sur [ALXS-RL-Mod](https://github.com/ALXS-GitHub/ALXS-RL-Mod) (Tauri 2, Rust, React). Elle travaille uniquement sur les fichiers locaux du jeu, sans injection, et chaque modification est réversible.
+Refonte graphique de [RocketSwap](https://github.com/RocketSwapDev/RocketSwap) (C++20, Direct3D 11). Seule l'interface change : le moteur, les échanges, la peinture, le catalogue et la communication avec Rocket League restent ceux de RocketSwap.
 
-Ce dépôt ne contient pas l'application complète : c'est une surcouche appliquée par `scripts/prepare_alxs.py` sur une révision figée de l'amont (voir `.github/workflows/windows.yml`).
+Ce dépôt ne contient pas le code de RocketSwap. `scripts/prepare_rocketswap.py` applique l'interface à une révision figée de l'amont (voir `.github/workflows/windows.yml`), en vérifiant que chaque texte attendu est présent.
 
-## Contenu
+## Ce que la surcouche modifie
 
-- `overlay/src/` : pages et composants de l'interface Nerox6Swap, copiés sur l'arbre `src/` de l'amont ; les fichiers `locales/` sont fusionnés dans les traductions existantes.
-- `theme/` : feuille de style (palette anthracite, accent laiton, polices système Bahnschrift et Segoe UI) et icône.
-- `catalog/items.tsv` : référentiel des produits officiels (identifiants, noms, raretés).
-- `scripts/prepare_alxs.py` : applique la marque, l'interface et les correctifs du moteur (catalogue, couleurs des decals, install Epic).
+- **Palette et géométrie** (`Theme.cpp`, `Theme.h`) : anthracite neutre, accent laiton, rayons plus serrés, mouvements plus rapides.
+- **Typographie** (`Typography.cpp`, `Typography.h`) : polices système uniquement, Segoe UI pour le texte et Bahnschrift pour les titres. Inter n'est plus utilisée ni livrée.
+- **Barre latérale** : signature Nerox6Swap, intitulés de groupes en capitales espacées.
+- **Accueil** : accroche, tuiles d'accès rapide plus sobres.
+- **Préférences par défaut** : accent laiton, fond animé désactivé.
+- **Nom affiché** : « Nerox6Swap » dans les textes visibles et le titre de la fenêtre.
 
-## Navigation
-
-| Section | Pages |
-|---|---|
-| Vue d'ensemble | Accueil |
-| Garage | Catalogue, Personnalisation, Échanges, Collection |
-| Personnaliser | Configurations (presets), Couleurs d'équipe, Decals custom, Balle, Marketplace |
-| Jeu | Jouer, Maps, Multi moddé, Tracker |
-| Système | Extras, Paramètres |
-
-La **collection locale** est stockée sur l'ordinateur et ne modifie pas l'inventaire Epic Games. Elle coexiste avec les **échanges**, qui restent le mécanisme d'application en jeu.
+Les identifiants techniques (dossier de données `RocketSwapRS`, noms des exécutables et des assistants, format des presets) ne changent pas.
 
 ## Compilation
 
-Dans Actions, lancer **Windows**. Le workflow applique la surcouche, compile Tauri et publie l'installateur dans une release GitHub (sur `main`).
+Dans Actions, le workflow **Windows** récupère RocketSwap, applique la surcouche, télécharge les assistants précompilés depuis la dernière release de RocketSwap (`tools/get-helpers.ps1`), compile avec CMake et publie `Nerox6Swap-win-x64.zip` dans une release GitHub. Décompresser l'archive et lancer `Nerox6Swap\RocketSwap.exe`.
 
-Vérifications locales de l'interface (Linux possible) : copier l'amont dans un dossier, lancer `python3 scripts/prepare_alxs.py <dossier>`, puis `bun install`, `bun run build` et `bunx vitest run` dans ce dossier.
-
-Le rendu en jeu (peintures, decals) ne peut être validé que sur Windows avec Rocket League.
+Les mises à jour automatiques de RocketSwap sont dirigées vers ce dépôt : elles ne trouvent ni paquet ni signature, donc elles n'installent jamais la version d'origine par-dessus Nerox6Swap.
 
 ## Licence
 
-L'amont est sous GNU GPL v3. Les notices existantes restent intactes ; respecter les obligations de la GPL (dont la disponibilité du code source) avant toute distribution.
-
-Projet dérivé non officiel, indépendant de Psyonix et d'Epic Games.
+RocketSwap est sous GNU GPL v3. Les notices et crédits d'origine restent intacts. Projet dérivé non officiel, indépendant de Psyonix et d'Epic Games.
