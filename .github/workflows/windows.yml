@@ -10,42 +10,59 @@ concurrency:
   group: windows-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  ROCKETSWAP_COMMIT: 8817498d2626f4041b8d0cbffc19e6ed9bf1e4e1
+
 jobs:
   windows:
     runs-on: windows-latest
+    timeout-minutes: 180
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
-      - uses: dtolnay/rust-toolchain@stable
       - name: Source
         shell: pwsh
         run: |
-          git clone https://github.com/ALXS-GitHub/ALXS-RL-Mod.git upstream
-          git -C upstream checkout f3ffdcb774e6df3f0b2c74a56cb9f56db535c880
+          git clone https://github.com/RocketSwapDev/RocketSwap.git upstream
+          git -C upstream checkout $env:ROCKETSWAP_COMMIT
           git -C upstream rev-parse HEAD
-      - name: Theme
-        run: python scripts/prepare_alxs.py upstream
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: upstream/src-tauri -> target
-      - name: Dependencies
+      - name: Interface
+        run: python scripts/prepare_rocketswap.py upstream
+      - name: Helpers
         working-directory: upstream
-        run: bun install --frozen-lockfile
-      - name: App icon
+        shell: pwsh
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File tools\get-helpers.ps1
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: Configure
         working-directory: upstream
-        run: bunx tauri icon public/nerox-icon.svg
+        shell: pwsh
+        run: cmake --preset release "-DROCKETSWAP_RELEASES_REPO=${{ github.repository }}"
       - name: Build
         working-directory: upstream
-        run: bun run prod
-      - name: Publish installer
+        shell: pwsh
+        run: cmake --build --preset release
+      - name: Package
+        shell: pwsh
+        run: |
+          cmake --install upstream/build/release --prefix stage
+          $tools = "stage/bin/assets/tools"
+          foreach ($keyFile in @('custom-textures/keys.txt', 'rank/backend/keys.txt', 'swapper/keys.txt',
+                                 'swapper/Resources/keys.txt', 'rocketswap-textures/assets/upk_keys.txt',
+                                 'rocketswap-textures/win-x64/assets/upk_keys.txt')) {
+            Remove-Item -LiteralPath (Join-Path $tools $keyFile) -Force -ErrorAction SilentlyContinue
+          }
+          Remove-Item "stage/bin/assets/fonts/Inter*" -Force -ErrorAction SilentlyContinue
+          Rename-Item stage/bin Nerox6Swap
+          7z a -tzip -mx=1 -mmt=on Nerox6Swap-win-x64.zip ./stage/Nerox6Swap | Select-Object -Last 3
+          $size = (Get-Item Nerox6Swap-win-x64.zip).Length
+          Write-Host ("Package size: {0:N0} MB" -f ($size / 1MB))
+          if ($size -ge 2GB) { throw "The package exceeds the 2 GiB GitHub release asset limit." }
+      - name: Publish release
         if: github.ref == 'refs/heads/main'
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $installer = Get-ChildItem "upstream/src-tauri/target/release/bundle/nsis/*.exe" | Select-Object -First 1
-          if (-not $installer) { throw "Installer not found" }
           $tag = "build-${{ github.run_number }}"
-          gh release create $tag $installer.FullName --repo "${{ github.repository }}" --title "Nerox6Swap $tag" --notes "Windows installer" --latest
+          gh release create $tag Nerox6Swap-win-x64.zip --repo "${{ github.repository }}" --title "Nerox6Swap $tag" --notes "Portable Windows package: extract the zip and run Nerox6Swap\RocketSwap.exe." --latest
