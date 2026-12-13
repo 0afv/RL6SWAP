@@ -158,13 +158,13 @@ for path in targets:
 # ── Credits, donations, RLBot layout ──────────────────────────────────────
 patch("src/ui/navigation/Sidebar.cpp", '"Made by nata & Storm"', '"by 0akfv"')
 
-PAYPAL = "https://paypal.me/6kwizzy"
+PAYPAL = "https://www.paypal.com/paypalme/0afv"
 for rel in ("src/ui/pages/DonationsPage.cpp", "src/ui/components/DonationReminderModal.cpp"):
     path = root / rel
     text = path.read_text(encoding="utf-8")
     text = text.replace('L"https://rocketswap.dev/donate"', 'L"' + PAYPAL + '"')
-    text = text.replace("Visit rocketswap.dev/donate in your browser.", "Visit paypal.me/6kwizzy in your browser.")
-    text = text.replace("Opens rocketswap.dev/donate", "Opens paypal.me/6kwizzy")
+    text = text.replace("Visit rocketswap.dev/donate in your browser.", "Visit paypal.com/paypalme/0afv in your browser.")
+    text = text.replace("Opens rocketswap.dev/donate", "Opens paypal.com/paypalme/0afv")
     text = text.replace("Donate on our website", "Donate with PayPal")
     text = text.replace("Rocket Swap", "Nerox6Swap")
     path.write_text(text, encoding="utf-8")
@@ -198,5 +198,104 @@ patch(rlbot, "cbRow.Min.x + cw * 1.25f, cbRow.Max.y),\n                         
 patch(rlbot, "ImRect(cbRow.Min.x + cw * 1.25f, cbRow.Min.y, cbRow.Min.x + cw * 2.15f, cbRow.Max.y)", "ImRect(cbRow.Min.x + cw * 1.35f, cbRow.Min.y, cbRow.Min.x + cw * 2.30f, cbRow.Max.y)")
 patch(rlbot, "ImRect(cbRow.Min.x + cw * 2.15f, cbRow.Min.y, cbRow.Min.x + cw * 3.10f, cbRow.Max.y)", "ImRect(cbRow.Min.x + cw * 2.30f, cbRow.Min.y, cbRow.Min.x + cw * 3.25f, cbRow.Max.y)")
 patch(rlbot, "ImRect(cbRow.Min.x + cw * 3.10f, cbRow.Min.y, cbRow.Max.x, cbRow.Max.y)", "ImRect(cbRow.Min.x + cw * 3.25f, cbRow.Min.y, cbRow.Max.x, cbRow.Max.y)")
+
+# ── Links card, window title, page transition, RLBot redesign ─────────────
+patch("src/ui/pages/DonationsPage.cpp", """    // Special titles — optional Discord role sync card
+    SkipTop(area, m.x4l);
+""", """    // Author links
+    SkipTop(area, m.x4l);
+    {
+        const float linksH = m.x3l * 2 + type::LineHeight(type::Role::SectionTitle) + m.sm +
+                             type::LineHeight(type::Role::Body) + m.lg + buttonHeight;
+        ImRect linksCard = TakeTop(area, linksH);
+        Surface(linksCard, SurfaceLevel::Raised, m.radiusXl);
+        draw::RectOutline(dl, linksCard, c.borderSubtle, m.radiusXl);
+        ImRect li = Inset(linksCard, m.x3l);
+        draw::TextIn(dl, type::Role::SectionTitle, TakeTop(li, type::LineHeight(type::Role::SectionTitle)),
+                     c.textPrimary, "My links", draw::Align::Left);
+        SkipTop(li, m.sm);
+        draw::TextIn(dl, type::Role::Body, TakeTop(li, type::LineHeight(type::Role::Body)),
+                     c.textSecondary, "Find everything by 0akfv in one place.", draw::Align::Left);
+        SkipTop(li, m.lg);
+        ButtonOptions linkOpt;
+        linkOpt.variant = ButtonVariant::Secondary;
+        linkOpt.trailingIcon = icons::Icon::ExternalLink;
+        ImRect linkRow = TakeTop(li, buttonHeight);
+        const float linkW = std::min(linkRow.GetWidth(), ButtonWidth("guns.lol/0afv", linkOpt) + 24.0f * scale);
+        if (Button("##authorLinks", ImRect(linkRow.Min.x, linkRow.Min.y, linkRow.Min.x + linkW, linkRow.Max.y),
+                   "guns.lol/0afv", linkOpt)) {
+            ShellExecuteW(nullptr, L"open", L"https://guns.lol/0afv", nullptr, nullptr, SW_SHOWNORMAL);
+        }
+    }
+
+    // Special titles — optional Discord role sync card
+    SkipTop(area, m.x4l);
+""")
+
+patch("src/ui/Shell.cpp", 'type::Measure(type::Role::BodyStrong, "Rocket").x', 'type::Measure(type::Role::BodyStrong, "Nerox").x')
+patch("src/ui/Shell.cpp", 'c.textPrimary, "Rocket", draw::Align::Left);', 'c.textPrimary, "Nerox", draw::Align::Left);')
+patch("src/ui/Shell.cpp", 'c.accent, "Swap", draw::Align::Left);', 'c.accent, "6Swap", draw::Align::Left);')
+patch("src/ui/Shell.cpp", """    if (page != nullptr) {
+        page->Draw(bounds, context_);
+    }
+}""", """    if (page != nullptr) {
+        // Short entrance when the page changes: content rises a few pixels
+        // while a canvas-coloured veil fades out above it.
+        static size_t lastPage = static_cast<size_t>(-1);
+        static float entrance = 1.0f;
+        if (lastPage != index) {
+            lastPage = index;
+            entrance = theme::Active().motion().reduced ? 1.0f : 0.0f;
+        }
+        entrance = std::min(1.0f, entrance + ImGui::GetIO().DeltaTime / 0.24f);
+        const float eased = anim::EaseOutCubic(entrance);
+        const float rise = (1.0f - eased) * 14.0f * theme::Active().scale();
+        ImRect shifted = bounds;
+        shifted.Min.y += rise;
+        page->Draw(shifted, context_);
+        if (entrance < 1.0f) {
+            ImDrawList* fg = ImGui::GetForegroundDrawList();
+            const ImU32 veil = theme::C().canvas;
+            const ImU32 a = static_cast<ImU32>((1.0f - eased) * 255.0f);
+            fg->AddRectFilled(bounds.Min, bounds.Max, (veil & 0x00FFFFFFu) | (a << 24));
+        }
+    }
+}""")
+
+patch(rlbot, '#include "ui/core/Draw.h"', '#include "ui/core/Anim.h"\n#include "ui/core/Draw.h"')
+patch(rlbot, "const bool wrapToolbar = toolbarW + 380.0f * scale", "const bool wrapToolbar = toolbarW + 460.0f * scale")
+patch(rlbot, """    const float w1 = BadgeWidth(engText, engBadge);
+    StatusBadgeIn(ImRect(sbRow.Min.x, sbRow.Min.y, sbRow.Min.x + w1, sbRow.Max.y), engText, engBadge);
+""", """    auto statusPill = [&](float x, const char* text, const BadgeOptions& o) -> float {
+        const float padX = m.md;
+        const float w = BadgeWidth(text, o) + padX * 2.0f;
+        const ImRect r(x, sbRow.Min.y, x + w, sbRow.Max.y);
+        dl->AddRectFilled(r.Min, r.Max, c.surfaceInset, r.GetHeight() * 0.5f);
+        draw::RectOutline(dl, r, c.borderSubtle, r.GetHeight() * 0.5f);
+        StatusBadgeIn(ImRect(r.Min.x + padX, r.Min.y, r.Max.x - padX, r.Max.y), text, o);
+        return w;
+    };
+    const float w1 = statusPill(sbRow.Min.x, engText, engBadge);
+""")
+patch(rlbot, """    const float w2 = BadgeWidth(botText.c_str(), botBadge);
+    StatusBadgeIn(ImRect(sbRow.Min.x + w1 + m.sm, sbRow.Min.y, sbRow.Min.x + w1 + m.sm + w2, sbRow.Max.y),
+                  botText.c_str(), botBadge);
+""", """    statusPill(sbRow.Min.x + w1 + m.sm, botText.c_str(), botBadge);
+""")
+patch(rlbot, """                Surface(card, SurfaceLevel::Raised, m.radiusMd);
+                if (cardHover) dl->AddRectFilled(card.Min, card.Max, c.surfaceHover, m.radiusMd);
+                draw::RectOutline(dl, card, cardHover ? c.accentBorder : c.borderSubtle, m.radiusMd);
+""", """                const float hv = anim::Value(ImGui::GetID(("##rlbotTile" + std::to_string(idx)).c_str()), 0,
+                                             cardHover ? 1.0f : 0.0f, theme::Active().motion().hover);
+                Surface(card, SurfaceLevel::Raised, m.radiusMd);
+                dl->AddRectFilled(card.Min, card.Max, (c.surfaceHover & 0x00FFFFFFu) | (static_cast<ImU32>(hv * 255.0f) << 24), m.radiusMd);
+                draw::RectOutline(dl, card, theme::Mix(c.borderSubtle, c.accentBorder, hv), m.radiusMd);
+                if (hv > 0.01f) {
+                    const float barH = card.GetHeight() * 0.5f * hv;
+                    dl->AddRectFilled(ImVec2(card.Min.x, card.GetCenter().y - barH * 0.5f),
+                                      ImVec2(card.Min.x + 2.5f * scale, card.GetCenter().y + barH * 0.5f),
+                                      c.accent, 2.0f * scale);
+                }
+""")
 
 print("Nerox6Swap interface applied")
