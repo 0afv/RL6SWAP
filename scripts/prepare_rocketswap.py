@@ -1,9 +1,10 @@
-"""Applies the Nerox6Swap interface to a RocketSwap source tree.
+"""Apply the Nerox6Swap interface to a RocketSwap checkout.
 
-Only presentation code is touched: theme tokens, typography, sidebar, dashboard,
-window title and visible product name. Every edit asserts that the expected
-upstream text is present, so a changed upstream fails loudly instead of
-producing a half-applied interface.
+usage: prepare_rocketswap.py <checkout>
+
+Only presentation code changes. Each edit checks that the expected upstream
+text is present and aborts otherwise, so a moved upstream never produces a
+half-patched tree.
 """
 from pathlib import Path
 import re
@@ -22,7 +23,7 @@ def patch(relative, old, new, count=1):
     path.write_text(text.replace(old, new), encoding="utf-8")
 
 
-# ── Palette ────────────────────────────────────────────────────────────────
+# Palette
 patch("src/ui/theme/Theme.cpp", """constexpr NeutralRamp kMidnight{
     0x0B0B0B, 0x101010, 0x171717, 0x202020, 0x292929, 0x1D1D1D, 0x0D0D0D,
     0x282828, 0x383838, 0x515151,
@@ -52,7 +53,7 @@ patch("src/ui/theme/Theme.cpp", "    const auto success = status(0x3FBF7F);\n   
 patch("src/ui/theme/Theme.cpp", "p.scrim = Hex(0x04060A, 0.62f);", "p.scrim = Hex(0x050505, 0.66f);")
 patch("src/ui/theme/Theme.h", "inline constexpr unsigned int kWorkspaceAccent = 0xB4A1E5;", "inline constexpr unsigned int kWorkspaceAccent = 0xC9A45C;")
 
-# ── Geometry and motion ───────────────────────────────────────────────────
+# Geometry and motion
 patch("src/ui/theme/Theme.h", """    float radiusXs = 3.0f;
     float radiusSm = 5.0f;
     float radiusMd = 7.0f;
@@ -77,7 +78,7 @@ patch("src/ui/theme/Theme.h", """    float hover = 14.0f;
 patch("src/app/AppState.h", 'std::string accentId = "lavender";', 'std::string accentId = "brass";')
 patch("src/app/AppState.h", "int animatedBackground = 3;", "int animatedBackground = 0;")
 
-# ── Typography: IBM Plex Sans (OFL), bundled in assets/fonts ──────────────
+# Typography: IBM Plex Sans (OFL), bundled in assets/fonts
 typo = "src/ui/theme/Typography.cpp"
 patch(typo, 'faces.regular = face("Inter-Regular.ttf", "segoeui.ttf");', 'faces.regular = face("IBMPlexSans-Regular.ttf", "segoeui.ttf");')
 patch(typo, 'faces.medium = face("Inter-Medium.ttf", "segoeui.ttf");', 'faces.medium = face("IBMPlexSans-Medium.ttf", "segoeui.ttf");')
@@ -100,7 +101,7 @@ patch("src/ui/theme/Typography.h", "// Loads Inter from <assets>/fonts, falling 
 patch("src/ui/theme/Typography.h", "// Display — Inter Display, optically sized for large settings.", "// Display — IBM Plex Sans SemiBold, for large settings.")
 patch("src/ui/theme/Typography.h", "// Interface — Inter Text.", "// Interface — IBM Plex Sans.")
 
-# ── Sidebar ───────────────────────────────────────────────────────────────
+# Sidebar
 side = "src/ui/navigation/Sidebar.cpp"
 patch(side, "    ImRect footer = TakeBottom(area, footerHeight);\n", """    ImRect footer = TakeBottom(area, footerHeight);
     {
@@ -119,7 +120,7 @@ patch(side, "    ImRect footer = TakeBottom(area, footerHeight);\n", """    ImRe
 patch(side, "draw::TextIn(dl, type::Role::Caption, heading, c.textTertiary,\n                             app::Tr(entry.group), draw::Align::Left);",
       "draw::TextIn(dl, type::Role::Overline, heading, c.textTertiary,\n                             app::Tr(entry.group), draw::Align::Left);")
 
-# ── Dashboard ─────────────────────────────────────────────────────────────
+# Dashboard
 dash = "src/ui/pages/DashboardPage.cpp"
 patch(dash, "draw::Rect(dl, iconBox, c.accentSubtle, m.radiusSm);", "draw::Panel(dl, iconBox, c.surfaceInset, c.borderSubtle, m.radiusSm);")
 patch(dash, "icons::DrawCentered(dl, entry.icon, iconBox.GetCenter(), m.iconMd, c.accent);",
@@ -130,7 +131,7 @@ patch(dash, """    const ImRect titleRow = TakeTop(area, type::LineHeight(type::
     const ImRect titleRow = TakeTop(area, type::LineHeight(type::Role::PageTitle));""")
 patch(dash, '"RocketSwap — Made by nata & Storm"', '"Nerox6Swap by 0akfv"')
 
-# ── Logo and application icon ─────────────────────────────────────────────
+# Logo and application icon
 project = Path(__file__).resolve().parent.parent
 fonts_dir = root / "assets" / "fonts"
 for old in fonts_dir.glob("Inter*"):
@@ -140,22 +141,22 @@ for font in (project / "overlay" / "assets" / "fonts").iterdir():
 for name in ("app.ico", "logo.png"):
     shutil.copy2(project / "overlay" / "assets" / "images" / name, root / "assets" / "images" / name)
 
-# ── First-launch Rocket League folder prompt can be skipped ──────────────
+# First-launch Rocket League folder prompt can be skipped
 settings = "src/ui/pages/SettingsPage.cpp"
 patch(settings, "options.showCloseButton=!required;options.closeOnEscape=!required;", "options.showCloseButton=true;options.closeOnEscape=true;(void)required;")
 patch(settings, "if(!required){ButtonOptions later;", "{ButtonOptions later;")
 
-# ── Window title and visible product name ─────────────────────────────────
+# Window title and visible product name
 patch("src/app/Application.cpp", 'config.title = L"RocketSwap";', 'config.title = L"Nerox6Swap";')
 
 visible_name = re.compile(r"RocketSwap(?=[ ,'’;!?)]|\.(?![A-Za-z]))")
 targets = list((src / "ui").rglob("*.cpp")) + list((src / "ui").rglob("*.h")) + [src / "app" / "Localization.cpp"]
 for path in targets:
     text = path.read_text(encoding="utf-8")
-    renamed = visible_name.sub("Nerox6Swap", text)
+    renamed = visible_name.sub("Nerox6Swap", text).replace("Rocket Swap", "Nerox6Swap")
     if renamed != text:
         path.write_text(renamed, encoding="utf-8")
-# ── Credits, donations, RLBot layout ──────────────────────────────────────
+# Credits, donation link, RLBot toolbar
 patch("src/ui/navigation/Sidebar.cpp", '"Made by nata & Storm"', '"by 0akfv"')
 
 PAYPAL = "https://www.paypal.com/paypalme/0afv"
@@ -170,7 +171,7 @@ for rel in ("src/ui/pages/DonationsPage.cpp", "src/ui/components/DonationReminde
     path.write_text(text, encoding="utf-8")
 
 rlbot = "src/ui/pages/RLBotPage.cpp"
-# Toolbar: when the action buttons cannot sit beside the status badges, they get their own row.
+# Toolbar buttons move to their own row when they do not fit beside the badges.
 patch(rlbot, "    const float barH = m.lg * 2 + smBtnH +\n", """    float toolbarW = 0.0f;
     {
         ButtonOptions tb;
@@ -192,14 +193,14 @@ patch(rlbot, "    float rx = sbRow.Max.x;\n", """    ImRect toolRow = sbRow;
     float rx = toolRow.Max.x;
 """)
 patch(rlbot, "ImRect r(rx - w, sbRow.Min.y, rx, sbRow.Max.y);", "ImRect r(rx - w, toolRow.Min.y, rx, toolRow.Max.y);")
-# Mutator checkboxes: proportional columns sized for the longer labels.
+# Wider columns for the mutator checkboxes.
 patch(rlbot, "const float cw = cbRow.GetWidth() * 0.25f;", "const float cw = cbRow.GetWidth() * 0.25f;  // columns: 1.35 / 0.95 / 0.95 / rest")
 patch(rlbot, "cbRow.Min.x + cw * 1.25f, cbRow.Max.y),\n                          \"Apply", "cbRow.Min.x + cw * 1.35f, cbRow.Max.y),\n                          \"Apply")
 patch(rlbot, "ImRect(cbRow.Min.x + cw * 1.25f, cbRow.Min.y, cbRow.Min.x + cw * 2.15f, cbRow.Max.y)", "ImRect(cbRow.Min.x + cw * 1.35f, cbRow.Min.y, cbRow.Min.x + cw * 2.30f, cbRow.Max.y)")
 patch(rlbot, "ImRect(cbRow.Min.x + cw * 2.15f, cbRow.Min.y, cbRow.Min.x + cw * 3.10f, cbRow.Max.y)", "ImRect(cbRow.Min.x + cw * 2.30f, cbRow.Min.y, cbRow.Min.x + cw * 3.25f, cbRow.Max.y)")
 patch(rlbot, "ImRect(cbRow.Min.x + cw * 3.10f, cbRow.Min.y, cbRow.Max.x, cbRow.Max.y)", "ImRect(cbRow.Min.x + cw * 3.25f, cbRow.Min.y, cbRow.Max.x, cbRow.Max.y)")
 
-# ── Links card, window title, page transition, RLBot redesign ─────────────
+# Links card, window title, page transition, RLBot status bar and tiles
 patch("src/ui/pages/DonationsPage.cpp", """    // Special titles — optional Discord role sync card
     SkipTop(area, m.x4l);
 """, """    // Author links
@@ -239,8 +240,7 @@ patch("src/ui/Shell.cpp", """    if (page != nullptr) {
         page->Draw(bounds, context_);
     }
 }""", """    if (page != nullptr) {
-        // Short entrance when the page changes: content rises a few pixels
-        // while a canvas-coloured veil fades out above it.
+        // On a page change the content rises slightly while a veil fades out.
         static size_t lastPage = static_cast<size_t>(-1);
         static float entrance = 1.0f;
         if (lastPage != index) {
