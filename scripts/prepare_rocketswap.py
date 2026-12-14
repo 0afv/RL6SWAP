@@ -273,9 +273,9 @@ patch(rlbot, """                Surface(card, SurfaceLevel::Raised, m.radiusMd);
                 dl->AddRectFilled(card.Min, card.Max, (c.surfaceHover & 0x00FFFFFFu) | (static_cast<ImU32>(hv * 255.0f) << 24), m.radiusMd);
                 draw::RectOutline(dl, card, theme::Mix(c.borderSubtle, c.accentBorder, hv), m.radiusMd);
                 if (hv > 0.01f) {
-                    const float barH = card.GetHeight() * 0.5f * hv;
-                    dl->AddRectFilled(ImVec2(card.Min.x, card.GetCenter().y - barH * 0.5f),
-                                      ImVec2(card.Min.x + 2.5f * scale, card.GetCenter().y + barH * 0.5f),
+                    const float markH = card.GetHeight() * 0.5f * hv;
+                    dl->AddRectFilled(ImVec2(card.Min.x, card.GetCenter().y - markH * 0.5f),
+                                      ImVec2(card.Min.x + 2.5f * scale, card.GetCenter().y + markH * 0.5f),
                                       c.accent, 2.0f * scale);
                 }
 """)

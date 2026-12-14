@@ -54,10 +54,15 @@ jobs:
           }
           Remove-Item "stage/bin/assets/fonts/Inter*" -Force -ErrorAction SilentlyContinue
           Rename-Item stage/bin RL6Swap
+          $limit = 1900MB
           7z a -tzip -mx=1 -mmt=on RL6Swap-win-x64.zip ./stage/RL6Swap | Select-Object -Last 3
           $size = (Get-Item RL6Swap-win-x64.zip).Length
           Write-Host ("Package size: {0:N0} MB" -f ($size / 1MB))
-          if ($size -ge 2GB) { throw "The package exceeds the 2 GiB GitHub release asset limit." }
+          if ($size -ge $limit) {
+            # A release asset is capped at 2 GiB: ship the archive in numbered parts instead.
+            Remove-Item RL6Swap-win-x64.zip
+            7z a -tzip -mx=1 -mmt=on -v1900m RL6Swap-win-x64.zip ./stage/RL6Swap | Select-Object -Last 3
+          }
       - name: Publish release
         if: github.ref == 'refs/heads/main'
         shell: pwsh
@@ -65,4 +70,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $tag = "build-${{ github.run_number }}"
-          gh release create $tag RL6Swap-win-x64.zip --repo "${{ github.repository }}" --title "RL6Swap $tag" --notes "Portable Windows package: extract the zip and run RL6Swap\RocketSwap.exe." --latest
+          $assets = @(Get-ChildItem -Name "RL6Swap-win-x64.zip*")
+          $notes = "Portable Windows package: extract the archive and run RL6Swap\RocketSwap.exe."
+          if ($assets.Count -gt 1) { $notes += " The archive is split in parts: put all RL6Swap-win-x64.zip.* files in one folder and open the .001 file with 7-Zip." }
+          gh release create $tag @assets --repo "${{ github.repository }}" --title "RL6Swap $tag" --notes $notes --latest
