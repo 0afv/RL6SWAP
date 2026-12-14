@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  ROCKETSWAP_COMMIT: 8817498d2626f4041b8d0cbffc19e6ed9bf1e4e1
+  ROCKETSWAP_COMMIT: 7c12df498f18b56aff69deea7a23dbf25d90908a
 
 jobs:
   windows:
@@ -53,9 +53,9 @@ jobs:
             Remove-Item -LiteralPath (Join-Path $tools $keyFile) -Force -ErrorAction SilentlyContinue
           }
           Remove-Item "stage/bin/assets/fonts/Inter*" -Force -ErrorAction SilentlyContinue
-          Rename-Item stage/bin Nerox6Swap
-          7z a -tzip -mx=1 -mmt=on Nerox6Swap-win-x64.zip ./stage/Nerox6Swap | Select-Object -Last 3
-          $size = (Get-Item Nerox6Swap-win-x64.zip).Length
+          Rename-Item stage/bin RL6Swap
+          7z a -tzip -mx=1 -mmt=on RL6Swap-win-x64.zip ./stage/RL6Swap | Select-Object -Last 3
+          $size = (Get-Item RL6Swap-win-x64.zip).Length
           Write-Host ("Package size: {0:N0} MB" -f ($size / 1MB))
           if ($size -ge 2GB) { throw "The package exceeds the 2 GiB GitHub release asset limit." }
       - name: Publish release
@@ -65,4 +65,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $tag = "build-${{ github.run_number }}"
-          gh release create $tag Nerox6Swap-win-x64.zip --repo "${{ github.repository }}" --title "Nerox6Swap $tag" --notes "Portable Windows package: extract the zip and run Nerox6Swap\RocketSwap.exe." --latest
+          gh release create $tag RL6Swap-win-x64.zip --repo "${{ github.repository }}" --title "RL6Swap $tag" --notes "Portable Windows package: extract the zip and run RL6Swap\RocketSwap.exe." --latest

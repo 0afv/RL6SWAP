@@ -1,4 +1,4 @@
-"""Apply the Nerox6Swap interface to a RocketSwap checkout.
+"""Apply the RL6Swap interface to a RocketSwap checkout.
 
 usage: prepare_rocketswap.py <checkout>
 
@@ -107,11 +107,11 @@ patch(side, "    ImRect footer = TakeBottom(area, footerHeight);\n", """    ImRe
     {
         const ImRect brand = TakeTop(area, std::round(46.0f * scale));
         if (collapsed) {
-            draw::TextIn(dl, type::Role::Brand, brand, c.textPrimary, "N", draw::Align::Center);
+            draw::TextIn(dl, type::Role::Brand, brand, c.textPrimary, "R", draw::Align::Center);
         } else {
             ImRect wordmark = brand;
             wordmark.Min.x += m.lg;
-            draw::TextIn(dl, type::Role::Brand, wordmark, c.textPrimary, "Nerox6Swap", draw::Align::Left);
+            draw::TextIn(dl, type::Role::Brand, wordmark, c.textPrimary, "RL6Swap", draw::Align::Left);
         }
         draw::HDivider(dl, brand.Min.x + m.lg, brand.Max.x - m.lg, brand.Max.y - m.xs, c.borderSubtle);
         SkipTop(area, m.md);
@@ -129,7 +129,7 @@ patch(dash, """    const ImRect titleRow = TakeTop(area, type::LineHeight(type::
                  c.textTertiary, "Rocket League customization", draw::Align::Left);
     SkipTop(area, m.sm);
     const ImRect titleRow = TakeTop(area, type::LineHeight(type::Role::PageTitle));""")
-patch(dash, '"RocketSwap — Made by nata & Storm"', '"Nerox6Swap by 0akfv"')
+patch(dash, '"RocketSwap — Made by nata & Storm"', '"RL6Swap by 0akfv"')
 
 # Logo and application icon
 project = Path(__file__).resolve().parent.parent
@@ -147,13 +147,14 @@ patch(settings, "options.showCloseButton=!required;options.closeOnEscape=!requir
 patch(settings, "if(!required){ButtonOptions later;", "{ButtonOptions later;")
 
 # Window title and visible product name
-patch("src/app/Application.cpp", 'config.title = L"RocketSwap";', 'config.title = L"Nerox6Swap";')
+patch("src/app/Application.cpp", 'config.title = L"RocketSwap";', 'config.title = L"RL6Swap";')
 
 visible_name = re.compile(r"RocketSwap(?=[ ,'’;!?)]|\.(?![A-Za-z]))")
 targets = list((src / "ui").rglob("*.cpp")) + list((src / "ui").rglob("*.h")) + [src / "app" / "Localization.cpp"]
 for path in targets:
     text = path.read_text(encoding="utf-8")
-    renamed = visible_name.sub("Nerox6Swap", text).replace("Rocket Swap", "Nerox6Swap")
+    renamed = visible_name.sub("RL6Swap", text).replace("Rocket Swap", "RL6Swap")
+    renamed = renamed.replace("RocketSwap-created", "RL6Swap-created").replace("seen by RocketSwap\"", "seen by RL6Swap\"")
     if renamed != text:
         path.write_text(renamed, encoding="utf-8")
 # Credits, donation link, RLBot toolbar
@@ -167,7 +168,7 @@ for rel in ("src/ui/pages/DonationsPage.cpp", "src/ui/components/DonationReminde
     text = text.replace("Visit rocketswap.dev/donate in your browser.", "Visit paypal.com/paypalme/0afv in your browser.")
     text = text.replace("Opens rocketswap.dev/donate", "Opens paypal.com/paypalme/0afv")
     text = text.replace("Donate on our website", "Donate with PayPal")
-    text = text.replace("Rocket Swap", "Nerox6Swap")
+    text = text.replace("Rocket Swap", "RL6Swap")
     path.write_text(text, encoding="utf-8")
 
 rlbot = "src/ui/pages/RLBotPage.cpp"
@@ -233,9 +234,8 @@ patch("src/ui/pages/DonationsPage.cpp", """    // Special titles — optional Di
     SkipTop(area, m.x4l);
 """)
 
-patch("src/ui/Shell.cpp", 'type::Measure(type::Role::BodyStrong, "Rocket").x', 'type::Measure(type::Role::BodyStrong, "Nerox").x')
-patch("src/ui/Shell.cpp", 'c.textPrimary, "Rocket", draw::Align::Left);', 'c.textPrimary, "Nerox", draw::Align::Left);')
-patch("src/ui/Shell.cpp", 'c.accent, "Swap", draw::Align::Left);', 'c.accent, "6Swap", draw::Align::Left);')
+patch("src/ui/Shell.cpp", 'type::Measure(type::Role::BodyStrong, "Rocket").x', 'type::Measure(type::Role::BodyStrong, "RL6").x')
+patch("src/ui/Shell.cpp", 'c.textPrimary, "Rocket", draw::Align::Left);', 'c.textPrimary, "RL6", draw::Align::Left);')
 patch("src/ui/Shell.cpp", """    if (page != nullptr) {
         page->Draw(bounds, context_);
     }
@@ -264,27 +264,9 @@ patch("src/ui/Shell.cpp", """    if (page != nullptr) {
 
 patch(rlbot, '#include "ui/core/Draw.h"', '#include "ui/core/Anim.h"\n#include "ui/core/Draw.h"')
 patch(rlbot, "const bool wrapToolbar = toolbarW + 380.0f * scale", "const bool wrapToolbar = toolbarW + 460.0f * scale")
-patch(rlbot, """    const float w1 = BadgeWidth(engText, engBadge);
-    StatusBadgeIn(ImRect(sbRow.Min.x, sbRow.Min.y, sbRow.Min.x + w1, sbRow.Max.y), engText, engBadge);
-""", """    auto statusPill = [&](float x, const char* text, const BadgeOptions& o) -> float {
-        const float padX = m.md;
-        const float w = BadgeWidth(text, o) + padX * 2.0f;
-        const ImRect r(x, sbRow.Min.y, x + w, sbRow.Max.y);
-        dl->AddRectFilled(r.Min, r.Max, c.surfaceInset, r.GetHeight() * 0.5f);
-        draw::RectOutline(dl, r, c.borderSubtle, r.GetHeight() * 0.5f);
-        StatusBadgeIn(ImRect(r.Min.x + padX, r.Min.y, r.Max.x - padX, r.Max.y), text, o);
-        return w;
-    };
-    const float w1 = statusPill(sbRow.Min.x, engText, engBadge);
-""")
-patch(rlbot, """    const float w2 = BadgeWidth(botText.c_str(), botBadge);
-    StatusBadgeIn(ImRect(sbRow.Min.x + w1 + m.sm, sbRow.Min.y, sbRow.Min.x + w1 + m.sm + w2, sbRow.Max.y),
-                  botText.c_str(), botBadge);
-""", """    statusPill(sbRow.Min.x + w1 + m.sm, botText.c_str(), botBadge);
-""")
 patch(rlbot, """                Surface(card, SurfaceLevel::Raised, m.radiusMd);
                 if (cardHover) dl->AddRectFilled(card.Min, card.Max, c.surfaceHover, m.radiusMd);
-                draw::RectOutline(dl, card, cardHover ? c.accentBorder : c.borderSubtle, m.radiusMd);
+                draw::RectOutline(dl, card, cardHover ? c.borderStrong : c.borderSubtle, m.radiusMd);
 """, """                const float hv = anim::Value(ImGui::GetID(("##rlbotTile" + std::to_string(idx)).c_str()), 0,
                                              cardHover ? 1.0f : 0.0f, theme::Active().motion().hover);
                 Surface(card, SurfaceLevel::Raised, m.radiusMd);
@@ -298,4 +280,4 @@ patch(rlbot, """                Surface(card, SurfaceLevel::Raised, m.radiusMd);
                 }
 """)
 
-print("Nerox6Swap interface applied")
+print("RL6Swap interface applied")
